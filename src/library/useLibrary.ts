@@ -33,9 +33,25 @@ function writeToStorage(library: Library): void {
   listeners.forEach((listener) => listener());
 }
 
+// Another tab may have changed storage since this tab cached it; drop the cache so the next read sees that change.
+function handleStorageEvent(event: StorageEvent): void {
+  if (event.key !== LIBRARY_STORAGE_KEY && event.key !== null) return;
+  cachedLibrary = null;
+  listeners.forEach((listener) => listener());
+}
+
 function subscribe(listener: () => void): () => void {
+  if (listeners.size === 0) window.addEventListener("storage", handleStorageEvent);
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) window.removeEventListener("storage", handleStorageEvent);
+  };
+}
+
+function readLatest(): Library {
+  cachedLibrary = null;
+  return readFromStorage();
 }
 
 function getServerSnapshot(): Library {
@@ -44,6 +60,6 @@ function getServerSnapshot(): Library {
 
 export function useLibrary() {
   const library = useSyncExternalStore(subscribe, readFromStorage, getServerSnapshot);
-  const update = useCallback((change: (current: Library) => Library) => writeToStorage(change(readFromStorage())), []);
+  const update = useCallback((change: (current: Library) => Library) => writeToStorage(change(readLatest())), []);
   return { library, isStorageAvailable: isStorageUsable, update };
 }
