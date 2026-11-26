@@ -8,7 +8,7 @@
     "predev": "node scripts/generate-registry.mjs",
     "prebuild": "node scripts/generate-registry.mjs",
     "lint": "eslint",
-    "typecheck": "node scripts/generate-registry.mjs && tsc --noEmit",
+    "typecheck": "node scripts/generate-registry.mjs && next typegen && tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
     "check:examples": "python3 scripts/check_examples.py content",
