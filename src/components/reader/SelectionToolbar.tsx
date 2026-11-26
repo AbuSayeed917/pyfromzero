@@ -48,7 +48,8 @@ export function SelectionToolbar({ lesson, articleSelector, onAddNote }: Selecti
         setToolbar(null);
         return;
       }
-      const isFocusShortcut = event.altKey && event.key.toLowerCase() === "a";
+      // event.code, not event.key: on macOS Option+A types "å".
+      const isFocusShortcut = event.altKey && event.code === "KeyA";
       if (isFocusShortcut && toolbarRef.current) {
         event.preventDefault();
         toolbarRef.current.querySelector<HTMLElement>("a, button")?.focus();

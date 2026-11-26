@@ -17,6 +17,8 @@ MAX_WORKERS = 8
 USER_AGENT = "pyfromzero-link-checker/1.0"
 # Some servers refuse HEAD but serve GET; retry those with GET before calling the link broken.
 RETRY_WITH_GET = {403, 405, 501}
+# 429 means "too many requests": the page exists, the site is only rate-limiting us.
+RATE_LIMITED = 429
 
 
 def collect_links(content_root: pathlib.Path) -> dict[str, list[str]]:
@@ -45,7 +47,8 @@ def check_url(url: str) -> str | None:
             status = request_status(url, "GET")
     except (urllib.error.URLError, TimeoutError, OSError) as error:
         return f"unreachable: {error}"
-    return f"HTTP {status}" if status >= 400 else None
+    is_broken = status >= 400 and status != RATE_LIMITED
+    return f"HTTP {status}" if is_broken else None
 
 
 def find_broken_links(content_root: pathlib.Path) -> list[str]:

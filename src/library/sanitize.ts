@@ -16,15 +16,17 @@ function copyCleanChildren(source: Node, target: Node, outputDocument: Document)
     if (child.nodeType !== Node.ELEMENT_NODE) return;
 
     const element = child as Element;
-    if (DROPPED_WITH_CONTENT.has(element.tagName)) return;
-    if (!ALLOWED_TAGS.has(element.tagName)) {
+    // SVG and MathML elements report lower-case tag names, so compare in one case.
+    const tagName = element.tagName.toUpperCase();
+    if (DROPPED_WITH_CONTENT.has(tagName)) return;
+    if (!ALLOWED_TAGS.has(tagName)) {
       copyCleanChildren(element, target, outputDocument);
       return;
     }
 
     const cleanElement = outputDocument.createElement(element.tagName.toLowerCase());
     const href = element.getAttribute("href");
-    if (element.tagName === "A" && href !== null && SAFE_LINK.test(href.trim())) {
+    if (tagName === "A" && href !== null && SAFE_LINK.test(href.trim())) {
       cleanElement.setAttribute("href", href.trim());
       cleanElement.setAttribute("rel", "noopener noreferrer");
     }

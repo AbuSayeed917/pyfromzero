@@ -75,7 +75,7 @@ test("stored edits with dangerous HTML are cleaned before display", async ({ pag
       JSON.stringify({
         bookmarks: [],
         notes: [],
-        edits: { "part-1/printing-a-string-literal": { notice: '<p>Tampered<img src=x onerror="alert(1)"><a href="/\\evil.example">sneaky</a><a href="//evil.example">sneaky2</a></p>' } },
+        edits: { "part-1/printing-a-string-literal": { notice: '<p>Tampered<img src=x onerror="alert(1)"><a href="/\\evil.example">sneaky</a><a href="//evil.example">sneaky2</a><svg><script>window.hiddenSource=1</script></svg></p>' } },
       }),
     ),
   );
@@ -86,6 +86,7 @@ test("stored edits with dangerous HTML are cleaned before display", async ({ pag
   await expect(page.locator('[data-edit-block="notice"]')).toContainText("Tampered");
   await expect(page.locator('[data-edit-block="notice"] img')).toHaveCount(0);
   await expect(page.locator('[data-edit-block="notice"] a[href]')).toHaveCount(0);
+  await expect(page.locator('[data-edit-block="notice"]')).not.toContainText("window.hiddenSource");
 });
 
 test("on the codebase tour, real project files and the tree are never editable", async ({ page }) => {

@@ -108,6 +108,7 @@ def run_example(folder: pathlib.Path) -> subprocess.CompletedProcess[str]:
         input=stdin_text,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=TIMEOUT_SECONDS,
         env={**os.environ, "PYTHONHASHSEED": "0", "PYTHONIOENCODING": "utf-8", "PWD": str(folder.resolve())},
     )
