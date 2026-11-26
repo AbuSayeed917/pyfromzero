@@ -8,6 +8,7 @@ import { Breadcrumb } from "@/components/lesson/Breadcrumb";
 import { CodeWithNotes } from "@/components/lesson/CodeWithNotes";
 import { highlightPython } from "@/components/lesson/highlight";
 import { LessonPager } from "@/components/lesson/LessonPager";
+import { RecordVisit } from "@/components/RecordVisit";
 import { OutputBlock } from "@/components/lesson/OutputBlock";
 import { TermsList } from "@/components/lesson/TermsList";
 import { TranscriptBlock } from "@/components/lesson/TranscriptBlock";
@@ -82,10 +83,11 @@ export default async function LessonPage({ params }: LessonPageProps) {
 
   const { default: Notice } = await noticeRegistry[lesson.id]();
   const { previous, next } = findNeighbours(book, lesson);
-  const isEssay = lesson.kind === "essay";
+  const shouldShowNoticeHeading = lesson.kind !== "essay" && lesson.headings.length === 0;
 
   return (
     <article className="lesson">
+      {!lesson.isFixture && <RecordVisit lessonId={lesson.id} />}
       <header className="lesson-header">
         <Breadcrumb partNumber={part.number} partTitle={part.title} sectionTitle={section.title} />
         <h1>
@@ -103,7 +105,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
       )}
       <LessonOutput lesson={lesson} />
       <section aria-labelledby="notice" className="lesson-block prose">
-        {!isEssay && <h2 id="notice">What to notice</h2>}
+        {shouldShowNoticeHeading && <h2 id="notice">What to notice</h2>}
         <Notice />
       </section>
       <LessonPager previous={previous} next={next} />

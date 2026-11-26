@@ -57,3 +57,20 @@ test.describe("on a phone", () => {
     expect(isCodeScrollable).toBe(true);
   });
 });
+
+test("a lesson whose notes have their own headings shows 'What to notice' once", async ({ page }) => {
+  await page.goto("/pyfromzero/part-1/reading-a-traceback");
+
+  await expect(page.getByRole("heading", { name: "What to notice" })).toHaveCount(1);
+});
+
+test("code lines sit directly under each other with no blank rows", async ({ page }) => {
+  await page.goto(FIXTURE_URL);
+
+  const gap = await page.evaluate(() => {
+    const lines = [...document.querySelectorAll("pre.shiki [data-line]")].map((line) => line.getBoundingClientRect());
+    return lines[1].top - lines[0].bottom;
+  });
+
+  expect(gap).toBeLessThan(2);
+});

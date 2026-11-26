@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test("slash opens search and Enter opens the top result", async ({ page }) => {
   await page.goto("/pyfromzero/contents");
+  await page.waitForLoadState("networkidle");
 
   await page.keyboard.press("/");
   const dialog = page.getByRole("dialog", { name: "Search the book" });

@@ -9,6 +9,10 @@ export async function highlightPython(source: string): Promise<string> {
     defaultColor: false,
     transformers: [
       {
+        // Shiki separates line spans with "\n" text nodes; the lines are display:block, so those would render as blank rows.
+        code(node) {
+          node.children = node.children.filter((child) => !(child.type === "text" && child.value === "\n"));
+        },
         line(node, line) {
           node.properties["data-line"] = line;
         },

@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { NavPart } from "@/content/navTree";
+import { useReadingMemory } from "@/reading/useReadingMemory";
 
 type ContentsTreeProps = { tree: readonly NavPart[]; onNavigate?: () => void };
 
 export function ContentsTree({ tree, onNavigate }: ContentsTreeProps) {
   const pathname = usePathname();
+  const { memory } = useReadingMemory();
   return (
     <ol className="contents-tree">
       {tree.map((part) => (
@@ -29,6 +31,12 @@ export function ContentsTree({ tree, onNavigate }: ContentsTreeProps) {
                       >
                         <span className="contents-lesson-number">{lesson.number}</span>
                         <span>{lesson.title}</span>
+                        {memory.openedLessonIds.includes(lesson.id) && (
+                          <span className="contents-opened">
+                            <span aria-hidden="true">✓</span>
+                            <span className="visually-hidden"> (opened)</span>
+                          </span>
+                        )}
                       </Link>
                     </li>
                   ))}
