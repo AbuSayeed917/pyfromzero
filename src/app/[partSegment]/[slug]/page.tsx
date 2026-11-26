@@ -7,7 +7,8 @@ import type { Book, Lesson } from "@/content/types";
 import { Breadcrumb } from "@/components/lesson/Breadcrumb";
 import { CodeWithNotes } from "@/components/lesson/CodeWithNotes";
 import { highlightPython } from "@/components/lesson/highlight";
-import { LessonPager } from "@/components/lesson/LessonPager";
+import { ArrowKeyNavigation } from "@/components/lesson/ArrowKeyNavigation";
+import { LessonPager, lessonHref } from "@/components/lesson/LessonPager";
 import { RecordVisit } from "@/components/RecordVisit";
 import { OutputBlock } from "@/components/lesson/OutputBlock";
 import { TermsList } from "@/components/lesson/TermsList";
@@ -109,6 +110,10 @@ export default async function LessonPage({ params }: LessonPageProps) {
         <Notice />
       </section>
       <LessonPager previous={previous} next={next} />
+      <ArrowKeyNavigation
+        previousHref={previous ? lessonHref(previous) : null}
+        nextHref={next ? lessonHref(next) : null}
+      />
     </article>
   );
 }

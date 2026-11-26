@@ -886,3 +886,16 @@ main:focus {
   color: var(--color-text-muted);
   font-size: 0.9rem;
 }
+
+.pager-tip {
+  margin-top: 0.75rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+@media (hover: none) {
+  .pager-tip {
+    display: none;
+  }
+}
