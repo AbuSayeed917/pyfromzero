@@ -11,7 +11,8 @@
     "typecheck": "node scripts/generate-registry.mjs && tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "check:examples": "python3 scripts/check_examples.py content"
+    "check:examples": "python3 scripts/check_examples.py content",
+    "pree2e": "npm run check:examples"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",

@@ -1,26 +1,420 @@
 @import "tailwindcss";
 
+/* Dark-first palette; light mode follows the reader's system setting. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-page: #0f1115;
+  --color-surface: #171a21;
+  --color-surface-raised: #1e222b;
+  --color-border: #2c313c;
+  --color-text: #e6e8ec;
+  --color-text-muted: #a4abb8;
+  --color-accent: #7cc4ff;
+  --color-accent-strong: #a8d8ff;
+  --color-highlight: rgba(124, 196, 255, 0.16);
+  --color-highlight-edge: #7cc4ff;
+  --color-error: #ff9a9a;
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@media (prefers-color-scheme: light) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --color-page: #fbfaf7;
+    --color-surface: #ffffff;
+    --color-surface-raised: #f2f0ea;
+    --color-border: #dedad0;
+    --color-text: #1d2128;
+    --color-text-muted: #5a6170;
+    --color-accent: #0b5fa5;
+    --color-accent-strong: #084a80;
+    --color-highlight: rgba(11, 95, 165, 0.1);
+    --color-highlight-edge: #0b5fa5;
+    --color-error: #a11d1d;
+    color-scheme: light;
   }
 }
 
+@theme inline {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+html {
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 106.25%;
+  line-height: 1.65;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+a {
+  color: var(--color-accent);
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--color-accent-strong);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--font-mono);
+}
+
+/* ---------- Lesson ---------- */
+
+.lesson {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+}
+
+.lesson-header h1 {
+  font-size: 1.6rem;
+  line-height: 1.25;
+  font-weight: 700;
+  margin: 0.5rem 0 0.75rem;
+}
+
+.lesson-intro {
+  color: var(--color-text-muted);
+  max-width: 70ch;
+}
+
+.lesson-block {
+  margin-top: 2.5rem;
+}
+
+.lesson-block > h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.breadcrumb li + li::before {
+  content: "›";
+  margin-right: 0.5rem;
+}
+
+.terms-list {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 70ch;
+}
+
+.term {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  scroll-margin-top: 5rem;
+}
+
+.term:target {
+  border-color: var(--color-highlight-edge);
+  background: var(--color-highlight);
+}
+
+.term dt {
+  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+}
+
+.term dd {
+  margin: 0.25rem 0 0;
+}
+
+/* ---------- Code ---------- */
+
+.code-with-notes {
+  margin: 0 0 1.5rem;
+}
+
+.code-file-name {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.code-with-notes-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 1024px) {
+  .has-notes .code-with-notes-grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+
+  .notes-pane {
+    max-height: 32rem;
+    overflow-y: auto;
+  }
+}
+
+.code-pane {
+  min-width: 0;
+}
+
+.shiki {
+  counter-reset: code-line;
+  overflow-x: auto;
+  padding: 0.9rem 0;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  font-size: 0.9rem;
+  line-height: 1.7;
+  background-color: var(--shiki-dark-bg) !important;
+}
+
+.shiki span {
+  color: var(--shiki-dark);
+}
+
+@media (prefers-color-scheme: light) {
+  .shiki {
+    background-color: var(--shiki-light-bg) !important;
+  }
+
+  .shiki span {
+    color: var(--shiki-light);
+  }
+}
+
+.shiki code {
+  display: block;
+  min-width: fit-content;
+}
+
+.shiki .line {
+  display: block;
+  padding-right: 1rem;
+  border-left: 3px solid transparent;
+}
+
+.shiki .line::before {
+  counter-increment: code-line;
+  content: counter(code-line);
+  display: inline-block;
+  width: 2.5rem;
+  padding-right: 1rem;
+  text-align: right;
+  color: var(--color-text-muted);
+  opacity: 0.7;
+  user-select: none;
+}
+
+.shiki .line.is-highlighted {
+  background: var(--color-highlight);
+  border-left-color: var(--color-highlight-edge);
+}
+
+.notes-pane h3 {
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.line-notes {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.line-notes li {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 0.6rem 0.85rem;
+}
+
+.line-notes p {
+  margin: 0.25rem 0 0;
+}
+
+.note-label {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0.05rem 0.6rem;
+  cursor: pointer;
+}
+
+.note-label.is-highlighted {
+  background: var(--color-highlight);
+  border-color: var(--color-highlight-edge);
+}
+
+.output-block,
+.transcript-block {
+  margin: 0 0 1rem;
+}
+
+.output-block figcaption,
+.transcript-block figcaption {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.output-block pre,
+.transcript-block pre {
+  white-space: pre;
+  overflow-x: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.transcript-prompt {
+  color: var(--color-text-muted);
+  user-select: none;
+}
+
+.transcript-typed {
+  color: var(--color-accent-strong);
+  font-weight: 600;
+}
+
+.callout {
+  border-left: 3px solid var(--color-accent);
+  padding: 0.4rem 0.8rem;
+  background: var(--color-surface);
+  margin-bottom: 0.75rem;
+}
+
+/* ---------- Prose (MDX) ---------- */
+
+.prose {
+  max-width: 70ch;
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose pre,
+.prose table {
+  margin: 0 0 1rem;
+}
+
+.prose h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 2rem 0 0.75rem;
+}
+
+.prose h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 1.5rem 0 0.5rem;
+}
+
+.prose ul {
+  list-style: disc;
+  padding-left: 1.4rem;
+}
+
+.prose ol {
+  list-style: decimal;
+  padding-left: 1.4rem;
+}
+
+.prose li + li {
+  margin-top: 0.3rem;
+}
+
+.prose strong {
+  font-weight: 700;
+}
+
+.prose :not(pre) > code {
+  font-size: 0.9em;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 0.05rem 0.3rem;
+}
+
+.prose pre {
+  overflow-x: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  font-size: 0.9rem;
+}
+
+.prose table {
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+}
+
+.prose th,
+.prose td {
+  border: 1px solid var(--color-border);
+  padding: 0.4rem 0.7rem;
+  text-align: left;
+}
+
+/* ---------- Pager ---------- */
+
+.lesson-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.pager-link {
+  display: flex;
+  flex-direction: column;
+  max-width: 48%;
+  text-decoration: none;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.pager-next {
+  margin-left: auto;
+  text-align: right;
+}
+
+.pager-direction {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
 }

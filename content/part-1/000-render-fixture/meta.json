@@ -1,0 +1,8 @@
+{
+  "title": "Render fixture",
+  "section": "A",
+  "kind": "example",
+  "isFixture": true,
+  "intro": "This page exists only for automated tests of the lesson layout.",
+  "terms": [{ "term": "Render fixture", "definition": "A test-only lesson used to check the page layout." }]
+}
