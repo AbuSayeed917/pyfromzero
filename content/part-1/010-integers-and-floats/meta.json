@@ -4,10 +4,42 @@
   "kind": "example",
   "intro": "print can show numbers as well as text. Python has two everyday kinds of number, and the way print shows them tells you which is which.",
   "terms": [
-    { "term": "Number", "definition": "A value used for counting and calculating. Python's two everyday kinds are integers and floats." },
-    { "term": "Integer (int)", "definition": "A whole number with no decimal point, such as 42, 0 or -7. Python's name for the integer type is int." },
-    { "term": "Floating-point number (float)", "definition": "A number written with a decimal point, such as 3.5 or 3.0. Python's name for this type is float." },
-    { "term": "Numeric literal", "definition": "A number written directly in source code, without quotation marks, such as 42 or 2.50." },
-    { "term": "Type", "definition": "The kind of a value, which decides what can be done with it. Examples: int, float and str. The built-in function type tells you a value's type." }
+    {
+      "term": "Number",
+      "definition": "A value used for counting and calculating. Python's two everyday kinds are integers and floats."
+    },
+    {
+      "term": "Integer (int)",
+      "definition": "A whole number with no decimal point, such as 42, 0 or -7. Python's name for the integer type is int."
+    },
+    {
+      "term": "Floating-point number (float)",
+      "definition": "A number written with a decimal point, such as 3.5 or 3.0. Python's name for this type is float."
+    },
+    {
+      "term": "Numeric literal",
+      "definition": "A number written directly in source code, without quotation marks, such as 42 or 2.50."
+    },
+    {
+      "term": "Type",
+      "definition": "The kind of a value, which decides what can be done with it. Examples: int, float and str. The built-in function type tells you a value's type."
+    }
+  ],
+  "links": [
+    {
+      "title": "Numeric types: int, float, complex",
+      "url": "https://docs.python.org/3/library/stdtypes.html#numeric-types-int-float-complex",
+      "kind": "docs"
+    },
+    {
+      "title": "Numeric literals",
+      "url": "https://docs.python.org/3/reference/lexical_analysis.html#numeric-literals",
+      "kind": "docs"
+    },
+    {
+      "title": "type()",
+      "url": "https://docs.python.org/3/library/functions.html#type",
+      "kind": "docs"
+    }
   ]
 }

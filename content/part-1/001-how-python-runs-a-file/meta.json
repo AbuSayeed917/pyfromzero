@@ -4,12 +4,50 @@
   "kind": "example",
   "intro": "Your first real Python file: five lines, each one an instruction to show a line of text. Read it the way Python does, from top to bottom.",
   "terms": [
-    { "term": ".py file", "definition": "A text file whose name ends in .py. The ending tells people and tools that the file contains Python source code." },
-    { "term": "Script", "definition": "A Python program stored in a .py file and run as a whole, from its first line to its last." },
-    { "term": "Statement", "definition": "One complete instruction in Python. In simple programs, each line is one statement." },
-    { "term": "Execution order", "definition": "The order in which Python carries out statements. In a script, it starts at the first line and moves down one statement at a time." },
-    { "term": "Built-in function", "definition": "A named piece of behaviour that is part of Python itself and is always available, such as print. You use it by calling it." },
-    { "term": "Function call", "definition": "Code that makes a function run: the function's name followed by parentheses, for example print(\"Hi\"). The parentheses are what make it a call." },
-    { "term": "Argument", "definition": "A value placed inside the parentheses of a function call, handed to the function to work with. In print(\"Hi\"), the argument is \"Hi\"." }
+    {
+      "term": ".py file",
+      "definition": "A text file whose name ends in .py. The ending tells people and tools that the file contains Python source code."
+    },
+    {
+      "term": "Script",
+      "definition": "A Python program stored in a .py file and run as a whole, from its first line to its last."
+    },
+    {
+      "term": "Statement",
+      "definition": "One complete instruction in Python. In simple programs, each line is one statement."
+    },
+    {
+      "term": "Execution order",
+      "definition": "The order in which Python carries out statements. In a script, it starts at the first line and moves down one statement at a time."
+    },
+    {
+      "term": "Built-in function",
+      "definition": "A named piece of behaviour that is part of Python itself and is always available, such as print. You use it by calling it."
+    },
+    {
+      "term": "Function call",
+      "definition": "Code that makes a function run: the function's name followed by parentheses, for example print(\"Hi\"). The parentheses are what make it a call."
+    },
+    {
+      "term": "Argument",
+      "definition": "A value placed inside the parentheses of a function call, handed to the function to work with. In print(\"Hi\"), the argument is \"Hi\"."
+    }
+  ],
+  "links": [
+    {
+      "title": "print() in the built-in functions reference",
+      "url": "https://docs.python.org/3/library/functions.html#print",
+      "kind": "docs"
+    },
+    {
+      "title": "All built-in functions",
+      "url": "https://docs.python.org/3/library/functions.html",
+      "kind": "docs"
+    },
+    {
+      "title": "Python glossary: statement",
+      "url": "https://docs.python.org/3/glossary.html#term-statement",
+      "kind": "docs"
+    }
   ]
 }

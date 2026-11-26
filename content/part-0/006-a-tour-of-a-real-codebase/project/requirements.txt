@@ -1,0 +1,2 @@
+# This project uses only Python's standard library, so there is nothing to install.
+# In most projects, this file lists third-party packages, one per line, e.g. rich==15.0.0

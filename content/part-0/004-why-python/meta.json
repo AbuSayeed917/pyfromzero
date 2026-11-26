@@ -4,9 +4,33 @@
   "kind": "essay",
   "intro": "There are hundreds of programming languages. These are the concrete reasons Python is a good one to learn to read first, and the honest costs.",
   "terms": [
-    { "term": "Python", "definition": "A high-level programming language first released in 1991 by Guido van Rossum, designed to be readable. This book uses Python 3." },
-    { "term": "Syntax", "definition": "The rules for how code in a language must be written: which words, symbols and layouts are allowed, and in what order." },
-    { "term": "Library", "definition": "A collection of ready-made code that other programs can use, so that common tasks do not have to be written from scratch." },
-    { "term": "Standard library", "definition": "The library that comes with Python itself. It is available in every Python installation without installing anything else." }
+    {
+      "term": "Python",
+      "definition": "A high-level programming language first released in 1991 by Guido van Rossum, designed to be readable. This book uses Python 3."
+    },
+    {
+      "term": "Syntax",
+      "definition": "The rules for how code in a language must be written: which words, symbols and layouts are allowed, and in what order."
+    },
+    {
+      "term": "Library",
+      "definition": "A collection of ready-made code that other programs can use, so that common tasks do not have to be written from scratch."
+    },
+    {
+      "term": "Standard library",
+      "definition": "The library that comes with Python itself. It is available in every Python installation without installing anything else."
+    }
+  ],
+  "links": [
+    {
+      "title": "General Python FAQ: What is Python?",
+      "url": "https://docs.python.org/3/faq/general.html",
+      "kind": "docs"
+    },
+    {
+      "title": "The Python standard library",
+      "url": "https://docs.python.org/3/library/index.html",
+      "kind": "docs"
+    }
   ]
 }

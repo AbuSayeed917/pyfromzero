@@ -4,5 +4,17 @@
   "kind": "example",
   "isFixture": true,
   "intro": "This page exists only for automated tests of the lesson layout.",
-  "terms": [{ "term": "Render fixture", "definition": "A test-only lesson used to check the page layout." }]
+  "terms": [
+    {
+      "term": "Render fixture",
+      "definition": "A test-only lesson used to check the page layout."
+    }
+  ],
+  "links": [
+    {
+      "title": "print()",
+      "url": "https://docs.python.org/3/library/functions.html#print",
+      "kind": "docs"
+    }
+  ]
 }

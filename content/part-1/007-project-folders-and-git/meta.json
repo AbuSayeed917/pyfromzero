@@ -4,12 +4,45 @@
   "kind": "transcript",
   "intro": "Code lives in folders, and almost every project keeps a history of its changes with Git. This session creates a tiny project and saves two versions of it.",
   "terms": [
-    { "term": "Project", "definition": "All the files that belong to one program, kept together in one folder." },
-    { "term": "Directory", "definition": "Another word for a folder. Programmers usually say directory." },
-    { "term": "Path", "definition": "The written location of a file or directory, made of folder names separated by / (or \\ on Windows), such as projects/weather-report/main.py." },
-    { "term": "Version control", "definition": "Software that records the changes made to a project's files over time, so earlier versions can be viewed or restored." },
-    { "term": "Git", "definition": "The most widely used version control system. GitHub is a website that hosts Git projects." },
-    { "term": "Repository", "definition": "A project folder that Git is tracking, together with its full history of saved versions. Often shortened to repo." },
-    { "term": "Commit", "definition": "A saved snapshot of a project's files in Git, with a short message describing what changed. Also the act of saving one." }
+    {
+      "term": "Project",
+      "definition": "All the files that belong to one program, kept together in one folder."
+    },
+    {
+      "term": "Directory",
+      "definition": "Another word for a folder. Programmers usually say directory."
+    },
+    {
+      "term": "Path",
+      "definition": "The written location of a file or directory, made of folder names separated by / (or \\ on Windows), such as projects/weather-report/main.py."
+    },
+    {
+      "term": "Version control",
+      "definition": "Software that records the changes made to a project's files over time, so earlier versions can be viewed or restored."
+    },
+    {
+      "term": "Git",
+      "definition": "The most widely used version control system. GitHub is a website that hosts Git projects."
+    },
+    {
+      "term": "Repository",
+      "definition": "A project folder that Git is tracking, together with its full history of saved versions. Often shortened to repo."
+    },
+    {
+      "term": "Commit",
+      "definition": "A saved snapshot of a project's files in Git, with a short message describing what changed. Also the act of saving one."
+    }
+  ],
+  "links": [
+    {
+      "title": "Pro Git: About version control",
+      "url": "https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control",
+      "kind": "reading"
+    },
+    {
+      "title": "Git reference documentation",
+      "url": "https://git-scm.com/docs",
+      "kind": "docs"
+    }
   ]
 }

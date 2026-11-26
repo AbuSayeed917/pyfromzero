@@ -4,6 +4,8 @@ export type Term = { term: string; definition: string };
 
 export type LineNote = { from: number; to: number; text: string };
 
+export type LessonLink = { title: string; url: string; kind: "docs" | "reading" };
+
 export type SourceFile = { name: string; source: string };
 
 export type Lesson = {
@@ -26,6 +28,7 @@ export type Lesson = {
   session: string | null;
   notes: readonly LineNote[];
   headings: readonly string[];
+  links: readonly LessonLink[];
 };
 
 export type Section = { id: string; title: string; lessons: readonly Lesson[] };

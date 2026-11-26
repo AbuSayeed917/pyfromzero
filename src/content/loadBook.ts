@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseNotes } from "./notes";
-import type { Book, Lesson, LessonKind, Part, SourceFile, Term } from "./types";
+import type { Book, Lesson, LessonKind, LessonLink, Part, SourceFile, Term } from "./types";
 
 type BookConfig = {
   parts: { number: number; title: string; sections: { id: string; title: string }[] }[];
@@ -15,6 +15,7 @@ type LessonMeta = {
   isFixture?: boolean;
   intro?: string;
   terms: Term[];
+  links?: LessonLink[];
 };
 
 const LESSON_FOLDER = /^(\d{3})-([a-z0-9-]+)$/;
@@ -65,6 +66,12 @@ function validateMeta(meta: LessonMeta, folder: string, sectionIds: ReadonlySet<
   if (!LESSON_KINDS.includes(meta.kind)) throw new Error(`${folder}: unknown kind "${meta.kind}"`);
   if (!sectionIds.has(meta.section)) throw new Error(`${folder}: unknown section "${meta.section}"`);
   if (!Array.isArray(meta.terms)) throw new Error(`${folder}: meta.json needs a terms array`);
+  const links = meta.links ?? [];
+  const isLinkRequired = meta.kind === "example" || meta.kind === "transcript";
+  if (isLinkRequired && links.length === 0) throw new Error(`${folder}: a "${meta.kind}" lesson needs at least one link`);
+  for (const link of links) {
+    if (!link.url.startsWith("https://")) throw new Error(`${folder}: link "${link.title}" must start with https://`);
+  }
 }
 
 function loadLesson(partNumber: number, folder: string, sectionIds: ReadonlySet<string>): Lesson {
@@ -99,6 +106,7 @@ function loadLesson(partNumber: number, folder: string, sectionIds: ReadonlySet<
     session: meta.kind === "transcript" ? requireFile(folder, "session.txt", meta.kind) : null,
     notes: notesRaw === null ? [] : parseNotes(notesRaw),
     headings: extractHeadings(notice),
+    links: meta.links ?? [],
   };
 }
 

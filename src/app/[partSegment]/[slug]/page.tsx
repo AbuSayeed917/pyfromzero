@@ -8,6 +8,7 @@ import { Breadcrumb } from "@/components/lesson/Breadcrumb";
 import { CodeWithNotes } from "@/components/lesson/CodeWithNotes";
 import { highlightPython } from "@/components/lesson/highlight";
 import { ArrowKeyNavigation } from "@/components/lesson/ArrowKeyNavigation";
+import { GoDeeper } from "@/components/lesson/GoDeeper";
 import { LessonPager, lessonHref } from "@/components/lesson/LessonPager";
 import { RecordVisit } from "@/components/RecordVisit";
 import { AskAboutLesson } from "@/components/reader/AskAboutLesson";
@@ -129,6 +130,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
           <Notice />
         </EditableBlock>
       </section>
+      <GoDeeper links={lesson.links} />
       <AskAboutLesson lesson={aiLessonInfo} />
       <LessonReaderTools lessonId={lesson.id} lesson={aiLessonInfo} />
       <LessonPager previous={previous} next={next} />

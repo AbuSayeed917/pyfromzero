@@ -1,0 +1,19 @@
+{
+  "title": "A tour of a real codebase",
+  "section": "intro",
+  "kind": "essay",
+  "intro": "Real programs are not one file. Before learning any details, take a calm walk through a small but realistic project, just to see how it is laid out.",
+  "terms": [
+    { "term": "Codebase", "definition": "All the source code of one project, together with the files that support it, such as its README, its list of dependencies and its tests." },
+    { "term": "Module", "definition": "A single .py file whose code other Python files can use by importing it. The module's name is the file name without .py." },
+    { "term": "Package", "definition": "A folder of modules that belong together, which Python can import as one unit. A folder becomes a package when it contains an __init__.py file." },
+    { "term": "import", "definition": "The Python keyword that makes code from another module or package available in the current file, for example from todo import TaskList." },
+    { "term": "Entry point", "definition": "The file (and function) where a program starts running. In many Python projects it is main.py." },
+    { "term": "Automated test", "definition": "Code that runs other code and checks that it behaves as expected, so mistakes are caught by a computer instead of by a person." }
+  ],
+  "links": [
+    { "title": "Modules (Python tutorial)", "url": "https://docs.python.org/3/tutorial/modules.html", "kind": "docs" },
+    { "title": "Packages (Python tutorial)", "url": "https://docs.python.org/3/tutorial/modules.html#packages", "kind": "docs" },
+    { "title": "unittest: the standard testing framework", "url": "https://docs.python.org/3/library/unittest.html", "kind": "docs" }
+  ]
+}

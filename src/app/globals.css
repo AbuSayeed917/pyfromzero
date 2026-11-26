@@ -1088,3 +1088,10 @@ main:focus {
   border-radius: 4px;
   cursor: text;
 }
+
+.go-deeper ul {
+  list-style: disc;
+  padding-left: 1.4rem;
+  display: grid;
+  gap: 0.35rem;
+}

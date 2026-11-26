@@ -4,9 +4,33 @@
   "kind": "example",
   "intro": "Python accepts several kinds of quotation marks. Real code uses all of them, often to make it easy to put quotation marks inside a string.",
   "terms": [
-    { "term": "Single-quoted string", "definition": "A string literal written between single quotation marks, such as 'hi'. It means exactly the same as \"hi\"." },
-    { "term": "Double-quoted string", "definition": "A string literal written between double quotation marks, such as \"hi\"." },
-    { "term": "Triple-quoted string", "definition": "A string literal that starts and ends with three quotation marks, \"\"\" or '''. It can contain line breaks." },
-    { "term": "Multi-line string", "definition": "A string that contains line breaks, so printing it produces more than one line of output. Triple quotes are the usual way to write one." }
+    {
+      "term": "Single-quoted string",
+      "definition": "A string literal written between single quotation marks, such as 'hi'. It means exactly the same as \"hi\"."
+    },
+    {
+      "term": "Double-quoted string",
+      "definition": "A string literal written between double quotation marks, such as \"hi\"."
+    },
+    {
+      "term": "Triple-quoted string",
+      "definition": "A string literal that starts and ends with three quotation marks, \"\"\" or '''. It can contain line breaks."
+    },
+    {
+      "term": "Multi-line string",
+      "definition": "A string that contains line breaks, so printing it produces more than one line of output. Triple quotes are the usual way to write one."
+    }
+  ],
+  "links": [
+    {
+      "title": "String literals in the language reference",
+      "url": "https://docs.python.org/3/reference/lexical_analysis.html#string-and-bytes-literals",
+      "kind": "docs"
+    },
+    {
+      "title": "Strings in the Python tutorial",
+      "url": "https://docs.python.org/3/tutorial/introduction.html#text",
+      "kind": "docs"
+    }
   ]
 }

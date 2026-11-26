@@ -1,0 +1,88 @@
+## How to read this lesson
+
+This lesson shows a complete, working project: a tiny to-do list app. It uses ideas that later lessons teach properly, such as classes, loops and tests.
+
+**You are not expected to understand every line.** The goal is narrower, and more important: to see that a real codebase is a set of small files, each with one clear job, and that you can find your way around it by asking "what is this file *for*?"
+
+Every file below is the real file, read straight from the project when this book is published, and the project's own tests are run every time the book is checked.
+
+## Step 1: look at the shape before the code
+
+Programmers almost always start by looking at the folder tree, not at code.
+
+<ProjectTree root="part-0/006-a-tour-of-a-real-codebase/project" />
+
+Read it from the top:
+
+- **`README.md`** explains what the project is and how to run it. Always read it first.
+- **`main.py`** is the **entry point**: the file you run to start the program.
+- **`requirements.txt`** lists third-party packages the project needs. This one needs none, and says so.
+- **`tests/`** holds **automated tests**: code that checks the rest of the code.
+- **`todo/`** is a **package**: a folder of **modules** (`.py` files) that belong together. The real work happens here.
+
+Already, without reading a single line of code, you know where the program starts, where the logic lives and where the checks are.
+
+## Step 2: the README
+
+<ProjectFile root="part-0/006-a-tour-of-a-real-codebase/project" file="README.md" />
+
+It names the two commands that matter: how to run the program, and how to run its tests.
+
+## Step 3: the entry point
+
+<ProjectFile root="part-0/006-a-tour-of-a-real-codebase/project" file="main.py" />
+
+Look for familiar shapes, not every detail:
+
+- **Line 1** is a triple-quoted string describing the file. You met triple quotes in Part 1.
+- **Line 3** is an **`import`**. It says: "from the `todo` package, bring in `TaskList`". To find out what `TaskList` is, you follow that import to the `todo/` folder. That one habit, following imports, is how programmers navigate any codebase.
+- **Lines 6 to 16** define a function named `main`. Inside it you can see `print` calls, the same `print` this book is about.
+- **Lines 19 and 20** say "if this file is being run directly, call `main()`". It is the standard way a Python entry point starts its program.
+
+When you run `python3 main.py`, the output is:
+
+```text
+My tasks:
+[ ] Read lesson 1
+[ ] Read lesson 2
+[x] Make tea
+2 left to do
+```
+
+## Step 4: follow the import into the package
+
+`main.py` imported from `todo`. A package's front door is its `__init__.py` file:
+
+<ProjectFile root="part-0/006-a-tour-of-a-real-codebase/project" file="todo/__init__.py" />
+
+It does one job: it gathers the important names from the package's modules, so that other files can write `from todo import TaskList` instead of the longer `from todo.storage import TaskList`. Lines 3 and 4 tell you exactly where each name really lives.
+
+## Step 5: the modules
+
+`Task` lives in `todo/models.py`. A **class** is a definition of a new kind of object; Part 1, Section J explains classes in full. For now, read the names:
+
+<ProjectFile root="part-0/006-a-tour-of-a-real-codebase/project" file="todo/models.py" />
+
+A `Task` has a `title`, knows whether it `is_done`, can `complete()` itself, and knows how to show itself as text (`__str__`). That last part produces the `[x] Make tea` lines in the output.
+
+`TaskList` lives in `todo/storage.py`:
+
+<ProjectFile root="part-0/006-a-tour-of-a-real-codebase/project" file="todo/storage.py" />
+
+Again, read the names first: `add`, `complete`, `remaining`. Even before you can read every line, the names tell you what this file is responsible for.
+
+## Step 6: the tests
+
+<ProjectFile root="part-0/006-a-tour-of-a-real-codebase/project" file="tests/test_storage.py" />
+
+Each method whose name starts with `test_` describes one promise the code makes: "completed tasks are not remaining", "completing an unknown task raises an error". **Reading tests is one of the fastest ways to learn what code is supposed to do**, because each test is a small, concrete example.
+
+The empty `tests/__init__.py` file marks `tests/` as a package, so the test runner can find the tests. Empty `__init__.py` files are common, and you can skip them when reading.
+
+## What to take from this tour
+
+- **Start with the shape:** README, folder tree, entry point.
+- **Follow imports** to find where a name is defined.
+- **Read names before lines.** Good code names files, classes and functions after their jobs.
+- **Read the tests** to see what the code promises.
+- **Nothing here is magic.** Every file is ordinary Python, built from the same pieces this book teaches one at a time. Part 1 has a whole section, "Reading a codebase", that returns to this project in detail.

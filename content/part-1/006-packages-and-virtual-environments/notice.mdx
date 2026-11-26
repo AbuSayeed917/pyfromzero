@@ -10,6 +10,6 @@
 
 - **Why environments exist.** Project A might need version 13 of a package and project B version 15. Giving each project its own environment means they never conflict.
 - **The prompt tells you which environment is active.** If you see `(.venv)` at the start of a prompt in a tutorial, the commands are running inside a virtual environment.
-- **Package names you will see in real code** come from installs like this one. A line `import rich` at the top of a Python file only works if `rich` has been installed.
+- **Two meanings of "package".** What pip installs is a **distribution package**. Once installed, it gives you a package in the import sense from the codebase tour: a folder of modules your code can `import`. Package names you see in real code come from installs like this one. A line `import rich` at the top of a Python file only works if `rich` has been installed.
 - **On Windows**, activation is `.venv\Scripts\activate` instead of `source .venv/bin/activate`.
 - **This session was run for real**, and only the download progress lines were shortened. Version numbers on your machine will differ, because packages keep being updated.

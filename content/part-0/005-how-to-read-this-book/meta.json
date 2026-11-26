@@ -3,5 +3,22 @@
   "section": "intro",
   "kind": "essay",
   "intro": "How the book is organised, what every lesson page contains, and how to study it so the ideas stick.",
-  "terms": []
+  "terms": [],
+  "links": [
+    {
+      "title": "The official Python tutorial",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "kind": "docs"
+    },
+    {
+      "title": "Think Python (free online)",
+      "url": "https://allendowney.github.io/ThinkPython/",
+      "kind": "reading"
+    },
+    {
+      "title": "Automate the Boring Stuff with Python (free online)",
+      "url": "https://automatetheboringstuff.com/",
+      "kind": "reading"
+    }
+  ]
 }

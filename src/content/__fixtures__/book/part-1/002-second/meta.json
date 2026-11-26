@@ -1,1 +1,13 @@
-{"title":"Second","section":"A","kind":"transcript","terms":[]}
+{
+  "title": "Second",
+  "section": "A",
+  "kind": "transcript",
+  "terms": [],
+  "links": [
+    {
+      "title": "print()",
+      "url": "https://docs.python.org/3/library/functions.html#print",
+      "kind": "docs"
+    }
+  ]
+}

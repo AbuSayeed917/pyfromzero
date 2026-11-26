@@ -56,3 +56,21 @@ describe("getLessonNeighbours", () => {
     expect(atEnd.next).toBeNull();
   });
 });
+
+describe("lesson links", () => {
+  it("reads Go deeper links", () => {
+    const book = loadBook(FIXTURE_BOOK);
+
+    expect(book.lessons[1].links).toEqual([
+      { title: "print()", url: "https://docs.python.org/3/library/functions.html#print", kind: "docs" },
+    ]);
+  });
+
+  it("requires at least one link on example lessons", () => {
+    expect(() => loadBook(path.join(__dirname, "__fixtures__", "missing-links"))).toThrow(/needs at least one link/);
+  });
+
+  it("rejects links that are not https", () => {
+    expect(() => loadBook(path.join(__dirname, "__fixtures__", "http-link"))).toThrow(/must start with https:\/\//);
+  });
+});
