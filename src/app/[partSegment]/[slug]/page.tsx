@@ -126,7 +126,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
       <LessonOutput lesson={lesson} />
       <section aria-labelledby="notice" className="lesson-block prose">
         {shouldShowNoticeHeading && <h2 id="notice">What to notice</h2>}
-        <EditableBlock blockId="notice">
+        <EditableBlock blockId="notice" isEditable={!lesson.hasLiveComponents}>
           <Notice />
         </EditableBlock>
       </section>

@@ -4,7 +4,8 @@ const ALLOWED_TAGS = new Set([
   "H2", "H3", "H4", "BLOCKQUOTE", "TABLE", "THEAD", "TBODY", "TR", "TH", "TD",
 ]);
 const DROPPED_WITH_CONTENT = new Set(["SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "TEMPLATE", "NOSCRIPT", "SVG", "MATH"]);
-const SAFE_LINK = /^https?:\/\//i;
+// Absolute http(s) links, or links inside this site ("/..."); "//host" and "/\\host" reach other sites, so they are excluded.
+const SAFE_LINK = /^(https?:\/\/|\/(?![/\\]))/i;
 
 function copyCleanChildren(source: Node, target: Node, outputDocument: Document): void {
   source.childNodes.forEach((child) => {

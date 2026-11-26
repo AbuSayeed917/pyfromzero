@@ -75,7 +75,7 @@ test("stored edits with dangerous HTML are cleaned before display", async ({ pag
       JSON.stringify({
         bookmarks: [],
         notes: [],
-        edits: { "part-1/printing-a-string-literal": { notice: '<p>Tampered<img src=x onerror="alert(1)"></p>' } },
+        edits: { "part-1/printing-a-string-literal": { notice: '<p>Tampered<img src=x onerror="alert(1)"><a href="/\\evil.example">sneaky</a><a href="//evil.example">sneaky2</a></p>' } },
       }),
     ),
   );
@@ -85,4 +85,30 @@ test("stored edits with dangerous HTML are cleaned before display", async ({ pag
 
   await expect(page.locator('[data-edit-block="notice"]')).toContainText("Tampered");
   await expect(page.locator('[data-edit-block="notice"] img')).toHaveCount(0);
+  await expect(page.locator('[data-edit-block="notice"] a[href]')).toHaveCount(0);
+});
+
+test("on the codebase tour, real project files and the tree are never editable", async ({ page }) => {
+  await page.goto("/pyfromzero/part-0/a-tour-of-a-real-codebase");
+  await page.waitForLoadState("networkidle");
+
+  await page.getByRole("button", { name: "Edit this lesson" }).click();
+
+  const fileIsEditable = await page.getByRole("figure", { name: "todo/models.py" }).evaluate((element) => (element as HTMLElement).isContentEditable);
+  const treeIsEditable = await page.getByRole("figure", { name: /folder tree/i }).evaluate((element) => (element as HTMLElement).isContentEditable);
+  expect(fileIsEditable).toBe(false);
+  expect(treeIsEditable).toBe(false);
+  expect(await page.locator('[data-edit-block="intro"]').evaluate((element) => (element as HTMLElement).isContentEditable)).toBe(true);
+});
+
+test("an edited lesson keeps its links inside the book", async ({ page }) => {
+  await page.goto("/pyfromzero/part-0/how-to-read-this-book");
+  await page.waitForLoadState("networkidle");
+
+  await page.getByRole("button", { name: "Edit this lesson" }).click();
+  await page.locator('[data-edit-block="notice"] p').first().click();
+  await page.keyboard.type(" Edited.");
+  await page.getByRole("button", { name: "Save changes" }).click();
+
+  await expect(page.locator('[data-edit-block="notice"] a', { hasText: "glossary" })).toHaveAttribute("href", "/pyfromzero/glossary");
 });

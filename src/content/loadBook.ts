@@ -21,6 +21,8 @@ type LessonMeta = {
 const LESSON_FOLDER = /^(\d{3})-([a-z0-9-]+)$/;
 const PART_FOLDER = /^part-(\d+)$/;
 const MDX_HEADING = /^#{2,3}\s+(.+?)\s*$/;
+// A capitalised JSX tag in MDX means a live component (diagram, project file) whose content must not be hand-edited.
+const MDX_COMPONENT_TAG = /<[A-Z][A-Za-z]*[\s/>]/;
 const LESSON_KINDS: readonly LessonKind[] = ["example", "transcript", "essay"];
 
 function readJson<T>(filePath: string): T {
@@ -106,6 +108,7 @@ function loadLesson(partNumber: number, folder: string, sectionIds: ReadonlySet<
     session: meta.kind === "transcript" ? requireFile(folder, "session.txt", meta.kind) : null,
     notes: notesRaw === null ? [] : parseNotes(notesRaw),
     headings: extractHeadings(notice),
+    hasLiveComponents: MDX_COMPONENT_TAG.test(notice),
     links: meta.links ?? [],
   };
 }

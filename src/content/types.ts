@@ -28,6 +28,7 @@ export type Lesson = {
   session: string | null;
   notes: readonly LineNote[];
   headings: readonly string[];
+  hasLiveComponents: boolean;
   links: readonly LessonLink[];
 };
 

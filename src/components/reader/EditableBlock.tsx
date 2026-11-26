@@ -4,11 +4,11 @@ import type { ReactNode } from "react";
 import { sanitizeHtml } from "@/library/sanitize";
 import { useLessonEdit } from "./LessonEditContext";
 
-type EditableBlockProps = { blockId: string; children: ReactNode };
+type EditableBlockProps = { blockId: string; isEditable?: boolean; children: ReactNode };
 
-export function EditableBlock({ blockId, children }: EditableBlockProps) {
+export function EditableBlock({ blockId, isEditable = true, children }: EditableBlockProps) {
   const editState = useLessonEdit();
-  if (editState === null) return <>{children}</>;
+  if (editState === null || !isEditable) return <>{children}</>;
 
   const savedHtml = editState.savedBlocks[blockId];
   const shouldShowSaved = savedHtml !== undefined && !editState.isShowingOriginal;
