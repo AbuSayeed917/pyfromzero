@@ -388,3 +388,100 @@
 - [ ] **Step 2:** Ask the owner in chat: "Create public repo AbuSayeed917/pyfromzero and push main?" Only after a yes and after `gh auth status` shows AbuSayeed917, run `gh repo create AbuSayeed917/pyfromzero --public --source . --push` and `gh api -X POST repos/AbuSayeed917/pyfromzero/pages -f build_type=workflow`.
 - [ ] **Step 3:** Run `gh run watch` once. Expected: `check` and `deploy` succeed.
 - [ ] **Step 4:** Open `https://abusayeed917.github.io/pyfromzero/` in the browser pane and read Part 1 · Lesson 5 end to end. Hand over to the owner to read the batch.
+
+---
+
+## Addendum tasks (design §11). Execution order: 5, 6, 7, 11, 12, 13, 14, 15, 16, then 10 (deploy) last
+
+Additional Global Constraints:
+- **Library storage key:** `pyfromzero.library.v1`. Reading memory stays at `pyfromzero.reading.v1`.
+- **No new npm packages.** Sanitising uses the browser's `DOMParser` with an allow-list.
+- **AI URLs:** `https://claude.ai/new?q=` and `https://chatgpt.com/?q=`, with the selection truncated to 1,500 characters and the prompt template from spec §11.2 verbatim.
+
+Additional Review Focus:
+6. **An imported library file that is malformed, or contains `<script>` / `onerror=` HTML.** It is rejected or sanitised; nothing executes. (Task 12 test)
+7. **Arrow keys pressed while typing in a note or edit box.** No navigation happens. (Task 11 test)
+
+### Task 11: Keyboard page turning
+**Files:** Create `src/components/lesson/ArrowKeyNavigation.tsx` (client). Modify the lesson page and `LessonPager` (add the hint). Test: `e2e/keyboard.spec.ts`.
+**Interfaces:** `<ArrowKeyNavigation previousHref: string | null; nextHref: string | null>`. On `keydown` it uses `router.push`. It skips when `event.altKey || event.ctrlKey || event.metaKey || event.shiftKey`, or when `document.activeElement` is an `input`, a `textarea`, or `[contenteditable="true"]`.
+- [ ] **Step 1: Write failing e2e tests:**
+  - On `part-1/printing-a-string-literal`, pressing ArrowRight lands on `quotes-in-strings` and ArrowLeft goes back.
+  - With focus in a textarea added through `page.evaluate`, ArrowRight leaves the URL unchanged (Review Focus 7).
+- [ ] **Step 2:** Run; expect FAIL. Implement. Run; expect PASS. Commit: `feat: turn pages with arrow keys`.
+
+### Task 12: Library store (pure)
+**Files:** `src/library/library.ts` + `library.test.ts`, `src/library/sanitize.ts` (browser-only, tested in e2e), `src/library/useLibrary.ts`.
+**Interfaces:**
+- `type Note = { id: string; lessonId: string; quote: string; text: string; createdAt: string }`
+- `type Library = { bookmarks: readonly string[]; notes: readonly Note[]; edits: Readonly<Record<string, Readonly<Record<string, string>>>> }`
+- `LIBRARY_STORAGE_KEY = 'pyfromzero.library.v1'`, `emptyLibrary()`, `parseLibrary(raw: string | null): Library` (bad data → empty + `console.warn`)
+- `toggleBookmark(lib, lessonId)`, `addNote(lib, note)`, `updateNote(lib, id, text)`, `deleteNote(lib, id)`
+- `saveEdit(lib, lessonId, blockId, html)`, `resetLessonEdits(lib, lessonId)`
+- `mergeLibraries(current, imported): { library: Library; summary: { bookmarksAdded: number; notesAdded: number; lessonsEdited: number } }` (notes de-duplicated by id; imported edits win)
+- `validateLibraryJson(raw: string): Library` (throws `Error("Not a pyfromzero library file: <reason>")`)
+- `sanitizeHtml(html: string): string` (allow-list: `p, br, strong, em, b, i, code, ul, ol, li, a[href^=http]`; everything else is unwrapped to text)
+- `useLibrary()`: a module store with `useSyncExternalStore`, plus `isStorageAvailable`.
+- [ ] **Step 1: Write failing unit tests:**
+  - Toggling a bookmark twice gives an empty list.
+  - `addNote` doesn't mutate the input.
+  - `parseLibrary('{"bookmarks":3}')` gives an empty library.
+  - `mergeLibraries` counts and de-duplicates correctly.
+  - `validateLibraryJson('[]')` throws `/Not a pyfromzero library file/`.
+  - `resetLessonEdits` removes only that lesson.
+- [ ] **Step 2:** FAIL → implement → PASS. Commit: `feat: reader library store`.
+
+### Task 13: Selection toolbar and Ask AI
+**Files:** `src/components/reader/SelectionToolbar.tsx` (client), `src/components/reader/askAi.ts` + test, `src/components/reader/AskAboutLesson.tsx`. Modify the lesson page.
+**Interfaces:**
+- `buildAiPrompt(input: { part: number; number: number; title: string; url: string; selection: string | null }): string`. This is the spec §11.2 template. With no selection it uses "About this lesson:" without a quote.
+- `buildAiUrl(service: 'claude' | 'chatgpt', prompt: string): string`
+- The toolbar appears on a non-empty selection inside `article.lesson`, positioned above the selection with the computed `top`/`left` inline style (the allowed computed-value exception). Esc hides it.
+- [ ] **Step 1: Write failing unit tests:**
+  - The prompt contains the title, URL and a `> `-quoted selection.
+  - A 2,000-character selection is truncated to 1,500 characters plus `…`.
+  - `buildAiUrl('claude', 'a b&c')` equals `https://claude.ai/new?q=a%20b%26c`.
+- [ ] **Step 2: Write failing e2e tests:**
+  - Selecting a sentence in What to notice shows a toolbar with "Ask Claude".
+  - Clicking it opens a popup whose URL starts `https://claude.ai/new?q=`. Use `context.waitForEvent('page')` and route-abort external hosts so the test stays offline.
+- [ ] **Step 3:** Implement. Run; expect PASS. In the browser pane, open one real Claude and one ChatGPT link to confirm the prompt is prefilled, and ledger the result. Commit: `feat: ask your own AI about any passage`.
+
+### Task 14: Bookmarks, notes and the library page
+**Files:** `src/components/reader/BookmarkToggle.tsx`, `src/components/reader/LessonNotes.tsx`, `src/components/reader/NoteComposer.tsx` (a native `<dialog>`), `src/app/library/page.tsx`, `src/components/reader/LibraryExportImport.tsx`. Modify the lesson page, `ContentsTree` (★ marker) and the header (Library link).
+- [ ] **Step 1: Write failing e2e tests:**
+  - The bookmark toggle persists across a reload and shows on `/library`.
+  - Select text → Add note → type → Save; the note appears in "My notes" with its quote. Edit and delete both work.
+  - Export downloads JSON (`page.waitForEvent('download')`).
+  - Importing a crafted file that has `<img src=x onerror=alert(1)>` in an edit shows the import summary; no dialog fires (fail on `page.on('dialog')`), and the stored HTML contains no `onerror` (Review Focus 6).
+  - Clear everything needs confirmation.
+- [ ] **Step 2:** Implement. PASS. Commit: `feat: bookmarks, notes and library page`.
+
+### Task 15: Edit this lesson (your version)
+**Files:** `src/components/reader/EditableBlock.tsx` (client: wraps a server-rendered block and takes a `blockId`), `src/components/reader/EditBar.tsx`. Modify the lesson page so the intro, terms, line notes and notice are wrapped.
+**Interfaces:**
+- Block ids: `intro`, `term-<kebab>`, `note-<from>-<to>`, `notice`.
+- `EditableBlock` renders the saved sanitised HTML when present and "Show original" is off.
+- In edit mode it sets `contentEditable` on the wrapper. Save calls `saveEdit` with `sanitizeHtml(element.innerHTML)` for each block whose HTML changed.
+- [ ] **Step 1: Write failing e2e tests:**
+  - Edit → change the notice text → Save → reload: the edited text appears with the banner.
+  - Show original shows the original text; Reset restores it permanently.
+  - The code blocks never become editable.
+  - Arrow keys inside an edited block don't turn the page.
+- [ ] **Step 2:** Implement. PASS. Commit: `feat: edit any lesson and keep your own version`.
+
+### Task 16: Go deeper links and the codebase tour
+**Files:**
+- Modify: `src/content/types.ts` (`links`), `loadBook.ts` (validation: required for example/transcript, `https://` only), the lesson page (`GoDeeper` section), and all 16 lesson `meta.json` files (add links).
+- Create:
+  - `scripts/check_links.py` + `scripts/test_check_links.py`
+  - `.github/workflows/links.yml` (weekly cron `0 6 * * 1` plus PRs touching `content/`)
+  - `content/part-0/006-a-tour-of-a-real-codebase/` (essay + `project/` folder with the to-do app files)
+  - `scripts/test_tour_project.py` (runs `project/main.py` and its tests)
+- Interfaces:
+  - `check_links.py <content_root>` exits 1 on any link with status ≥ 400 or an error, and prints `BROKEN <lesson>: <url> (<reason>)`.
+  - It's unit-tested with a local `http.server` on a free port serving 200 and 404 paths.
+- [ ] **Step 1: Write failing tests:**
+  - loadBook throws for an example lesson without links.
+  - The link checker flags the 404 fixture and passes the 200 one.
+  - The tour project's `main.py` output matches its expected file, and its own tests pass.
+- [ ] **Step 2:** Implement. Add 2–4 links per lesson (docs.python.org/3 pages for `print`, strings, numbers, errors, the tutorial's interpreter page, the venv/pip docs, git-scm.com docs). Write the tour essay (spec §11.5). Run `python3 scripts/check_links.py content`; expect no broken links. Commit: `feat: go-deeper links, weekly link check, codebase tour`.

@@ -312,3 +312,72 @@ About 110 lessons. Order and splits may change as lessons are written; the Secti
 - Component boundaries and file names within the structure above.
 - Visual styling details within the "Look" rules.
 - Lesson prose, within the writing rules (§3) and the lesson page format (§4).
+
+## 11. Addendum (2026-11-26): reader tools and codebase reading
+
+Added by the owner during the build. Everything here stays free and works on a static site: there are no accounts and no server.
+
+### 11.1 Keyboard reading
+- On lesson pages, **←** opens the previous lesson and **→** the next.
+- Keys are ignored while focus is in a text field, a textarea or an editable region, or when a modifier key (Ctrl/Cmd/Alt/Shift) is held.
+- A one-line hint near the pager says "Tip: use ← → to turn pages".
+
+### 11.2 Ask AI (owner's choice: open the reader's own AI in a new tab)
+- **Selection toolbar.** Selecting text inside a lesson shows a small floating toolbar with **Ask Claude**, **Ask ChatGPT**, **Add note** and **Copy**. It is keyboard reachable: after selecting text with the keyboard, the toolbar can be focused with **Alt+A**.
+- Each lesson also has an **"Ask AI about this lesson"** button that asks about the whole lesson, with no selection needed.
+- **What gets opened:**
+  - Claude: `https://claude.ai/new?q=<prompt>`
+  - ChatGPT: `https://chatgpt.com/?q=<prompt>`
+  - Both open in a new tab with `rel="noopener noreferrer"`.
+- **The prompt:**
+  ```
+  I'm reading the free Python book pyfromzero: Part <n>, Lesson <m> "<title>" (<url>).
+  About this passage:
+  > <selection, truncated to 1,500 characters>
+  Explain it in more detail for a beginner, using correct programming terms.
+  ```
+- Nothing is sent anywhere until the reader clicks. The selected text then goes to the AI service the reader chose, under their own account. The button's tooltip says so.
+
+### 11.3 Bookmarks, notes and personal edits (the reader's library)
+- **Storage:** everything is in the reader's browser under one localStorage key, `pyfromzero.library.v1`:
+  ```ts
+  { bookmarks: string[];                       // lesson ids
+    notes: { id: string; lessonId: string; quote: string; text: string; createdAt: string }[];
+    edits: Record<string, Record<string, string>> }  // lessonId → blockId → edited HTML
+  ```
+- **Bookmarks:** a ☆/★ toggle in each lesson header; bookmarked lessons are marked in the contents.
+- **Notes:**
+  - Select text, choose **Add note**, and type. The note stores the quoted text plus your note.
+  - Notes are listed in a "My notes" panel at the end of the lesson, each editable and deletable.
+  - Notes don't highlight text inside the lesson body (YAGNI); the quote shows what each one refers to.
+- **Edit this lesson (your version):**
+  - An **Edit** toggle makes the lesson's prose blocks editable in place: the intro, each term definition, each line note, and What to notice. Code, output and terminal sessions are never editable, so the verified examples can't drift.
+  - **Save** stores each changed block. A banner then says "You're reading your edited version" with **Show original** and **Reset this lesson** buttons.
+  - Saved HTML is **sanitised** (scripts, event handlers, `javascript:` links and iframes are removed) both on save and on import.
+- **The `/library` page:**
+  - Lists all bookmarks, all notes (grouped by lesson), and the lessons you've edited.
+  - **Export** downloads `pyfromzero-library.json`; **Import** merges a file back in (with validation, and a summary of what was added).
+  - **Clear everything** asks for confirmation first.
+- **If storage is unavailable:** the tools are shown disabled, with the same "your browser is blocking storage" notice.
+
+### 11.4 "Go deeper" links on every lesson
+- `meta.json` gains `links: { title: string; url: string; kind: "docs" | "reading" }[]`. It is required (at least one link) for `example` and `transcript` lessons.
+- Links prefer the **current** official documentation (`https://docs.python.org/3/…`, which always points at the latest Python 3), plus the official pages of tools such as pip, venv and Git.
+- Rendered as a "Go deeper" section after What to notice.
+- `scripts/check_links.py` (stdlib only) requests every link and fails on HTTP status 400 or above, or on timeouts. It runs on pull requests that touch `content/`, and **weekly** on a schedule, so a link that breaks later is noticed.
+
+### 11.5 Learning to read a codebase
+- **Part 0, new lesson 6, "A tour of a real codebase"** (essay): a small, realistic project (a to-do app of about 6 files: `main.py`, a `todo/` package with `models.py` (a class), `storage.py`, `__init__.py`, plus `tests/`, `README.md` and `requirements.txt`).
+  - The folder tree is shown first, then each file in turn, with one or two sentences on what that file is *for*.
+  - The reader is told explicitly not to understand every line yet, only to see that a codebase is a set of small, named files with clear jobs.
+  - The project's files are real and run (checked by a test), even though the essay itself isn't gated.
+- **Part 1, new Section "Reading a codebase"** (after Section I) with about 6 lessons:
+  1. project layout
+  2. modules and following an `import` to its file
+  3. a class in its own file
+  4. following one call across three files
+  5. the entry point (`main.py`, `if __name__ == "__main__"`)
+  6. reading tests to learn what code is supposed to do
+
+  The Part 1 lesson count becomes about 117.
+- **"Read the wild" blocks:** from Part 1 lesson 30 onward, some lessons end with a longer realistic file (30–80 lines) in which only the parts relevant to the lesson are annotated.
