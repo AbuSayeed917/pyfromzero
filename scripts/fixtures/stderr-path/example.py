@@ -1,0 +1,2 @@
+print("start")
+prnt("Hello")
