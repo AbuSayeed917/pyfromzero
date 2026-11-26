@@ -6,10 +6,14 @@ import type { NavPart } from "@/content/navTree";
 import { useLibrary } from "@/library/useLibrary";
 import { useReadingMemory } from "@/reading/useReadingMemory";
 
+function withoutTrailingSlash(path: string): string {
+  return path.length > 1 ? path.replace(/\/+$/, "") : path;
+}
+
 type ContentsTreeProps = { tree: readonly NavPart[]; onNavigate?: () => void };
 
 export function ContentsTree({ tree, onNavigate }: ContentsTreeProps) {
-  const pathname = usePathname();
+  const currentPath = withoutTrailingSlash(usePathname());
   const { memory } = useReadingMemory();
   const { library } = useLibrary();
   return (
@@ -28,7 +32,7 @@ export function ContentsTree({ tree, onNavigate }: ContentsTreeProps) {
                     <li key={lesson.id} data-lesson-id={lesson.id} className="contents-lesson">
                       <Link
                         href={lesson.href}
-                        aria-current={pathname === lesson.href ? "page" : undefined}
+                        aria-current={currentPath === lesson.href ? "page" : undefined}
                         onClick={onNavigate}
                       >
                         <span className="contents-lesson-number">{lesson.number}</span>

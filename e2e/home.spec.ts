@@ -5,7 +5,7 @@ test("home page starts the book at Part 0", async ({ page }) => {
 
   await page.getByRole("link", { name: "Start reading" }).click();
 
-  await expect(page).toHaveURL(/\/part-0\/what-is-a-program$/);
+  await expect(page).toHaveURL(/\/part-0\/what-is-a-program\/?$/);
 });
 
 test("continue reading returns to the last lesson opened", async ({ page }) => {
@@ -15,7 +15,7 @@ test("continue reading returns to the last lesson opened", async ({ page }) => {
   await page.goto("/pyfromzero/");
   const continueLink = page.getByRole("link", { name: /Continue reading/ });
 
-  await expect(continueLink).toHaveAttribute("href", "/pyfromzero/part-1/quotes-in-strings");
+  await expect(continueLink).toHaveAttribute("href", "/pyfromzero/part-1/quotes-in-strings/");
 });
 
 test("opened lessons are ticked in the contents", async ({ page }) => {
@@ -36,7 +36,7 @@ test("a remembered lesson that no longer exists falls back to the first lesson",
 
   await page.reload();
 
-  await expect(page.getByRole("link", { name: /Continue reading/ })).toHaveAttribute("href", "/pyfromzero/part-0/what-is-a-program");
+  await expect(page.getByRole("link", { name: /Continue reading/ })).toHaveAttribute("href", "/pyfromzero/part-0/what-is-a-program/");
 });
 
 test.describe("on a phone", () => {

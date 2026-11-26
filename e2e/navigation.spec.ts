@@ -5,7 +5,7 @@ test("contents links open lessons", async ({ page }) => {
 
   await page.getByRole("main").getByRole("link", { name: /What a program is/ }).click();
 
-  await expect(page).toHaveURL(/\/pyfromzero\/part-0\/what-is-a-program$/);
+  await expect(page).toHaveURL(/\/pyfromzero\/part-0\/what-is-a-program\/?$/);
 });
 
 test("Next walks through every lesson and stops at the last", async ({ page }) => {
@@ -20,7 +20,7 @@ test("Next walks through every lesson and stops at the last", async ({ page }) =
     await expect(page).not.toHaveURL(urlBefore);
   }
 
-  await expect(page).toHaveURL(/\/part-1\/integers-and-floats$/);
+  await expect(page).toHaveURL(/\/part-1\/integers-and-floats\/?$/);
   await expect(pager.getByRole("link", { name: /Next/ })).toHaveCount(0);
 });
 
@@ -43,7 +43,7 @@ test("the glossary links each term to the lesson that defines it", async ({ page
 
   await page.getByRole("link", { name: "Script", exact: true }).click();
 
-  await expect(page).toHaveURL(/\/part-1\/how-python-runs-a-file#term-script$/);
+  await expect(page).toHaveURL(/\/part-1\/how-python-runs-a-file\/?#term-script$/);
   await expect(page.locator("#term-script")).toBeInViewport();
 });
 

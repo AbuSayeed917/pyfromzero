@@ -11,7 +11,7 @@ test("slash opens search and Enter opens the top result", async ({ page }) => {
   await expect(dialog.getByRole("link").first()).toHaveText(/How Python runs a file/);
   await page.keyboard.press("Enter");
 
-  await expect(page).toHaveURL(/\/part-1\/how-python-runs-a-file$/);
+  await expect(page).toHaveURL(/\/part-1\/how-python-runs-a-file\/?$/);
 });
 
 test("a query with no matches says so", async ({ page }) => {

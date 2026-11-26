@@ -5,7 +5,8 @@ import { BASE_PATH } from "./src/siteConfig";
 const nextConfig: NextConfig = {
   output: "export",
   basePath: BASE_PATH,
-  trailingSlash: false,
+  // GitHub Pages serves "x/index.html" for "/x/"; a sibling "x.html" + "x/" folder pair is ambiguous there.
+  trailingSlash: true,
   images: { unoptimized: true },
   pageExtensions: ["ts", "tsx", "md", "mdx"],
   turbopack: {

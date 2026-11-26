@@ -61,7 +61,7 @@ test("arrow keys inside an edited block move the cursor, not the page", async ({
   await page.keyboard.press("ArrowRight");
   await page.waitForTimeout(500);
 
-  await expect(page).toHaveURL(/printing-a-string-literal$/);
+  await expect(page).toHaveURL(/printing-a-string-literal\/?$/);
 });
 
 test("stored edits with dangerous HTML are cleaned before display", async ({ page }) => {

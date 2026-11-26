@@ -1,4 +1,4 @@
-// Mimics GitHub Pages: the export is served under /pyfromzero, and "/x" resolves to "x.html".
+// Mimics GitHub Pages: the export is served under /pyfromzero; "/x" redirects to "/x/" when x/ is a folder, and "/x/" serves x/index.html.
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -19,24 +19,43 @@ const CONTENT_TYPES = {
   ".woff2": "font/woff2",
 };
 
-function resolveFile(urlPath) {
-  if (!urlPath.startsWith(BASE_PATH)) return null;
+function isFile(candidate) {
+  return candidate.startsWith(OUT_DIR) && fs.existsSync(candidate) && fs.statSync(candidate).isFile();
+}
+
+function isFolder(candidate) {
+  return candidate.startsWith(OUT_DIR) && fs.existsSync(candidate) && fs.statSync(candidate).isDirectory();
+}
+
+function resolveRequest(urlPath) {
+  if (!urlPath.startsWith(BASE_PATH)) return { kind: "missing" };
   const relative = decodeURIComponent(urlPath.slice(BASE_PATH.length)) || "/";
-  const candidates = relative.endsWith("/")
-    ? [path.join(OUT_DIR, relative, "index.html")]
-    : [path.join(OUT_DIR, relative), path.join(OUT_DIR, `${relative}.html`), path.join(OUT_DIR, relative, "index.html")];
-  return candidates.find((candidate) => candidate.startsWith(OUT_DIR) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) ?? null;
+  const target = path.join(OUT_DIR, relative);
+  if (relative.endsWith("/")) {
+    const indexFile = path.join(target, "index.html");
+    return isFile(indexFile) ? { kind: "file", filePath: indexFile } : { kind: "missing" };
+  }
+  if (isFolder(target)) return { kind: "redirect", location: `${urlPath}/` };
+  if (isFile(target)) return { kind: "file", filePath: target };
+  const htmlFile = `${target}.html`;
+  return isFile(htmlFile) ? { kind: "file", filePath: htmlFile } : { kind: "missing" };
 }
 
 const server = http.createServer((request, response) => {
   const urlPath = new URL(request.url ?? "/", "http://localhost").pathname;
-  const filePath = resolveFile(urlPath);
-  if (!filePath) {
+  const resolution = resolveRequest(urlPath);
+  if (resolution.kind === "redirect") {
+    response.writeHead(301, { location: resolution.location });
+    response.end();
+    return;
+  }
+  if (resolution.kind === "missing") {
     const notFoundPage = path.join(OUT_DIR, "404.html");
     response.writeHead(404, { "content-type": CONTENT_TYPES[".html"] });
     response.end(fs.existsSync(notFoundPage) ? fs.readFileSync(notFoundPage) : "Not found");
     return;
   }
+  const { filePath } = resolution;
   const contentType = CONTENT_TYPES[path.extname(filePath)] ?? "application/octet-stream";
   response.writeHead(200, { "content-type": contentType });
   fs.createReadStream(filePath).pipe(response);
