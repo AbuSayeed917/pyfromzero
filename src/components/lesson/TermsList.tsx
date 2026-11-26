@@ -1,5 +1,6 @@
 import { termAnchorId } from "@/content/slugify";
 import type { Term } from "@/content/types";
+import { EditableBlock } from "@/components/reader/EditableBlock";
 
 type TermsListProps = { terms: readonly Term[] };
 
@@ -12,7 +13,9 @@ export function TermsList({ terms }: TermsListProps) {
         {terms.map((term) => (
           <div key={term.term} id={termAnchorId(term.term)} className="term">
             <dt>{term.term}</dt>
-            <dd>{term.definition}</dd>
+            <dd>
+              <EditableBlock blockId={termAnchorId(term.term)}>{term.definition}</EditableBlock>
+            </dd>
           </div>
         ))}
       </dl>

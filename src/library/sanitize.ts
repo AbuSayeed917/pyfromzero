@@ -1,5 +1,8 @@
 // Edited lesson text is stored as HTML and can arrive from an imported file, so only a small allow-list survives.
-const ALLOWED_TAGS = new Set(["P", "BR", "STRONG", "EM", "B", "I", "CODE", "UL", "OL", "LI", "A"]);
+const ALLOWED_TAGS = new Set([
+  "P", "BR", "STRONG", "EM", "B", "I", "CODE", "PRE", "UL", "OL", "LI", "A",
+  "H2", "H3", "H4", "BLOCKQUOTE", "TABLE", "THEAD", "TBODY", "TR", "TH", "TD",
+]);
 const DROPPED_WITH_CONTENT = new Set(["SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "TEMPLATE", "NOSCRIPT", "SVG", "MATH"]);
 const SAFE_LINK = /^https?:\/\//i;
 

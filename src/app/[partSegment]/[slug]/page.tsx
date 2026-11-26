@@ -12,6 +12,8 @@ import { LessonPager, lessonHref } from "@/components/lesson/LessonPager";
 import { RecordVisit } from "@/components/RecordVisit";
 import { AskAboutLesson } from "@/components/reader/AskAboutLesson";
 import { BookmarkToggle } from "@/components/reader/BookmarkToggle";
+import { EditableBlock } from "@/components/reader/EditableBlock";
+import { LessonEditProvider } from "@/components/reader/LessonEditContext";
 import { LessonReaderTools } from "@/components/reader/LessonReaderTools";
 import { SITE_URL } from "@/siteConfig";
 import { OutputBlock } from "@/components/lesson/OutputBlock";
@@ -98,13 +100,18 @@ export default async function LessonPage({ params }: LessonPageProps) {
 
   return (
     <article className="lesson">
+      <LessonEditProvider lessonId={lesson.id} articleSelector="article.lesson">
       {!lesson.isFixture && <RecordVisit lessonId={lesson.id} />}
       <header className="lesson-header">
         <Breadcrumb partNumber={part.number} partTitle={part.title} sectionTitle={section.title} />
         <h1>
           Part {lesson.part} · Lesson {lesson.number}: {lesson.title}
         </h1>
-        {lesson.intro && <p className="lesson-intro">{lesson.intro}</p>}
+        {lesson.intro && (
+          <EditableBlock blockId="intro">
+            <p className="lesson-intro">{lesson.intro}</p>
+          </EditableBlock>
+        )}
         {!lesson.isFixture && <BookmarkToggle lessonId={lesson.id} />}
       </header>
       <TermsList terms={lesson.terms} />
@@ -118,7 +125,9 @@ export default async function LessonPage({ params }: LessonPageProps) {
       <LessonOutput lesson={lesson} />
       <section aria-labelledby="notice" className="lesson-block prose">
         {shouldShowNoticeHeading && <h2 id="notice">What to notice</h2>}
-        <Notice />
+        <EditableBlock blockId="notice">
+          <Notice />
+        </EditableBlock>
       </section>
       <AskAboutLesson lesson={aiLessonInfo} />
       <LessonReaderTools lessonId={lesson.id} lesson={aiLessonInfo} />
@@ -127,6 +136,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
         previousHref={previous ? lessonHref(previous) : null}
         nextHref={next ? lessonHref(next) : null}
       />
+      </LessonEditProvider>
     </article>
   );
 }

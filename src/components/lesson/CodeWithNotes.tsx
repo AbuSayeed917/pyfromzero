@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { LineNote } from "@/content/types";
+import { EditableBlock } from "@/components/reader/EditableBlock";
 
 type CodeWithNotesProps = {
   html: string;
@@ -85,7 +86,9 @@ export function CodeWithNotes({ html, notes, fileName }: CodeWithNotesProps) {
                   >
                     {noteLabel(note)}
                   </button>
-                  <p>{note.text}</p>
+                  <EditableBlock blockId={`note-${note.from}-${note.to}`}>
+                    <p>{note.text}</p>
+                  </EditableBlock>
                 </li>
               ))}
             </ol>
