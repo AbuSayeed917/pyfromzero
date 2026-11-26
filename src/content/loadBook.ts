@@ -19,6 +19,7 @@ type LessonMeta = {
 
 const LESSON_FOLDER = /^(\d{3})-([a-z0-9-]+)$/;
 const PART_FOLDER = /^part-(\d+)$/;
+const MDX_HEADING = /^#{2,3}\s+(.+?)\s*$/;
 const LESSON_KINDS: readonly LessonKind[] = ["example", "transcript", "essay"];
 
 function readJson<T>(filePath: string): T {
@@ -52,6 +53,13 @@ function readExtraFiles(folder: string): SourceFile[] {
     .map((name) => ({ name, source: fs.readFileSync(path.join(filesFolder, name), "utf8") }));
 }
 
+function extractHeadings(mdx: string): string[] {
+  return mdx
+    .split("\n")
+    .map((line) => MDX_HEADING.exec(line)?.[1] ?? null)
+    .filter((heading): heading is string => heading !== null);
+}
+
 function validateMeta(meta: LessonMeta, folder: string, sectionIds: ReadonlySet<string>): void {
   if (!meta.title) throw new Error(`${folder}: meta.json needs a title`);
   if (!LESSON_KINDS.includes(meta.kind)) throw new Error(`${folder}: unknown kind "${meta.kind}"`);
@@ -66,7 +74,7 @@ function loadLesson(partNumber: number, folder: string, sectionIds: ReadonlySet<
 
   const meta = readJson<LessonMeta>(path.join(folder, "meta.json"));
   validateMeta(meta, folder, sectionIds);
-  requireFile(folder, "notice.mdx", meta.kind);
+  const notice = requireFile(folder, "notice.mdx", meta.kind);
 
   const isExample = meta.kind === "example";
   const notesRaw = readOptional(path.join(folder, "notes.md"));
@@ -90,6 +98,7 @@ function loadLesson(partNumber: number, folder: string, sectionIds: ReadonlySet<
     stderr: readOptional(path.join(folder, "stderr.txt")),
     session: meta.kind === "transcript" ? requireFile(folder, "session.txt", meta.kind) : null,
     notes: notesRaw === null ? [] : parseNotes(notesRaw),
+    headings: extractHeadings(notice),
   };
 }
 

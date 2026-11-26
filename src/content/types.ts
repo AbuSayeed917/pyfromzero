@@ -25,6 +25,7 @@ export type Lesson = {
   stderr: string | null;
   session: string | null;
   notes: readonly LineNote[];
+  headings: readonly string[];
 };
 
 export type Section = { id: string; title: string; lessons: readonly Lesson[] };

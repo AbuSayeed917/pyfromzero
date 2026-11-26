@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 import createMDX from "@next/mdx";
+import { BASE_PATH } from "./src/siteConfig";
 
 const nextConfig: NextConfig = {
   output: "export",
-  basePath: "/pyfromzero",
+  basePath: BASE_PATH,
   trailingSlash: false,
   images: { unoptimized: true },
   pageExtensions: ["ts", "tsx", "md", "mdx"],

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { NavPart } from "@/content/navTree";
 import { MobileContentsButton } from "./nav/Sidebar";
+import { SearchDialog } from "./search/SearchDialog";
 
 type SiteHeaderProps = { tree: readonly NavPart[] };
 
@@ -14,6 +15,7 @@ export function SiteHeader({ tree }: SiteHeaderProps) {
         <Link href="/contents">Contents</Link>
         <Link href="/glossary">Glossary</Link>
       </nav>
+      <SearchDialog />
       <MobileContentsButton tree={tree} />
     </header>
   );
