@@ -1,4 +1,4 @@
-const TYPED_PREFIXES = ["$ ", ">>> ", "... "];
+const TYPED_PREFIXES = ["(.venv) $ ", "$ ", ">>> ", "... "];
 
 type TranscriptBlockProps = { session: string };
 

@@ -1,0 +1,14 @@
+{
+  "title": "Running a file from the terminal",
+  "section": "A",
+  "kind": "transcript",
+  "intro": "Code in a file does nothing until something runs it. The most direct way is to type a command in a terminal. This lesson reads a real terminal session, line by line.",
+  "terms": [
+    { "term": "Terminal", "definition": "A window where you type text commands and see their text output. Also called the command line or console." },
+    { "term": "Shell", "definition": "The program running inside a terminal that reads each command you type and carries it out. Common shells are zsh and bash (macOS, Linux) and PowerShell (Windows)." },
+    { "term": "Command", "definition": "One line typed into a shell, naming a program to run and, optionally, what it should work on, such as python3 hello.py." },
+    { "term": "Shell prompt", "definition": "The text a shell shows when it is ready for your next command. In this book it is written as $." },
+    { "term": "Current directory", "definition": "The folder the shell is working in. File names you type, such as hello.py, are looked up in this folder." },
+    { "term": "Standard output (stdout)", "definition": "The channel a program writes its normal output to. When you run a script in a terminal, stdout appears in that terminal. print writes to stdout." }
+  ]
+}

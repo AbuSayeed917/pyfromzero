@@ -1,0 +1,13 @@
+{
+  "title": "Reading a traceback",
+  "section": "A",
+  "kind": "example",
+  "intro": "One misspelled word stops this program. Python's error report, the traceback, says exactly where and why. Learning to read it calmly turns errors into directions.",
+  "terms": [
+    { "term": "Error", "definition": "A problem that stops Python from carrying out a statement." },
+    { "term": "Exception", "definition": "Python's name for an error that happens while a program is running. When an exception is not dealt with, the program stops and Python prints a traceback." },
+    { "term": "Traceback", "definition": "The report Python prints when a program stops because of an exception. It shows where the problem happened, the line of code, and the kind of exception with a message." },
+    { "term": "NameError", "definition": "The exception Python raises when code uses a name that Python does not know, often because of a misspelling." },
+    { "term": "Standard error (stderr)", "definition": "A second output channel, separate from standard output, used for error messages. Tracebacks are written to stderr." }
+  ]
+}

@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "example.py", line 2, in <module>
+    prnt("Hello")
+    ^^^^
+NameError: name 'prnt' is not defined. Did you mean: 'print'?

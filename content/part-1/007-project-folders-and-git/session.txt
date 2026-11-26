@@ -1,0 +1,23 @@
+$ mkdir weather-report
+$ cd weather-report
+$ git init
+Initialized empty Git repository in /Users/ada/projects/weather-report/.git/
+$ cat main.py
+print("Today: sunny")
+$ git add main.py
+$ git commit -m "First version of the weather report"
+[main (root-commit) 6e19abc] First version of the weather report
+ 1 file changed, 1 insertion(+)
+ create mode 100644 main.py
+$ cat main.py
+print("Today: sunny")
+print("Tomorrow: rain")
+$ git status --short
+ M main.py
+$ git add main.py
+$ git commit -m "Add tomorrow's forecast"
+[main 2d7a7ba] Add tomorrow's forecast
+ 1 file changed, 1 insertion(+)
+$ git log --oneline
+2d7a7ba Add tomorrow's forecast
+6e19abc First version of the weather report

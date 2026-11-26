@@ -1,0 +1,16 @@
+## Reading the traceback from the bottom up
+
+The **Error output** above is the traceback. The most useful line is the **last** one, so start there.
+
+1. **`NameError: name 'prnt' is not defined. Did you mean: 'print'?`** The word before the colon is the kind of exception, `NameError`. After the colon is the message. Python even suggests the name you probably meant.
+2. **`^^^^`** points at the exact characters that caused the problem: `prnt`.
+3. **`prnt("Hello")`** repeats the line of code that failed.
+4. **`File "example.py", line 2, in <module>`** says where: the file `example.py`, line 2. `<module>` means "at the top level of the file", not inside any smaller piece of code.
+5. **`Traceback (most recent call last):`** is the header that starts every traceback.
+
+## What to notice
+
+- **Output before the error still appears.** Line 1 ran normally. The program stopped at line 2, so line 3 never ran.
+- **Errors go to a different channel.** `print` writes to standard output. The traceback goes to **standard error**. In a terminal both appear in the same window, but programs and tools can treat them separately, which is why this page shows them in two boxes.
+- **Read tracebacks from the bottom.** The last line names the problem. The lines above say where it happened.
+- **An exception is information, not failure.** Every programmer reads tracebacks every day. This one says, precisely: "on line 2, you used a name I do not know; did you mean `print`?"

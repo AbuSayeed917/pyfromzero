@@ -1,0 +1,5 @@
+- **No quotation marks means a number.** `42` is an integer, `3.5` is a float, and `"42"` is a string.
+- **A decimal point makes a float, even when the value is whole.** `print(3.0)` shows `3.0`, not `3`.
+- **print shows a number's value, not how it was typed.** `2.50` prints as `2.5`, and `1_000_000` prints as `1000000`.
+- **Identical output can hide different types.** Lines 7 and 8 both print `42`. Only the code, or `type(...)`, tells you which is a number and which is text. Later lessons show why that matters: `"42" + "1"` and `42 + 1` give very different results.
+- **Calls can be nested.** In `print(type(42))`, the inner call runs first, and its result becomes the argument of the outer call.

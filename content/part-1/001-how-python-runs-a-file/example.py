@@ -1,0 +1,5 @@
+print("Making a cup of tea")
+print("1. Boil the water")
+print("2. Put a tea bag in a cup")
+print("3. Pour the water into the cup")
+print("Done")

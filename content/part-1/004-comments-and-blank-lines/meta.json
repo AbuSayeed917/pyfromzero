@@ -1,0 +1,13 @@
+{
+  "title": "Comments and blank lines",
+  "section": "A",
+  "kind": "example",
+  "intro": "Real code contains lines written only for people. Python skips them. Being able to see which lines Python ignores is a basic reading skill.",
+  "terms": [
+    { "term": "Comment", "definition": "Text in source code that Python ignores, written for people reading the code. In Python, a comment starts with # and continues to the end of the line." },
+    { "term": "# (hash)", "definition": "The character that starts a comment in Python, unless it appears inside quotation marks." },
+    { "term": "Inline comment", "definition": "A comment placed at the end of a line that also contains code." },
+    { "term": "Commented-out code", "definition": "A line of code turned into a comment by putting # in front of it, so Python skips it without the line being deleted." },
+    { "term": "Blank line", "definition": "A line with no characters, or only spaces. Python ignores blank lines between statements; they exist to make code easier to read." }
+  ]
+}

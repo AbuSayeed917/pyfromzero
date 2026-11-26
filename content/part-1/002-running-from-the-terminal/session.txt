@@ -1,0 +1,11 @@
+$ pwd
+/Users/ada/projects/hello
+$ ls
+hello.py
+$ cat hello.py
+print("Hello from a file")
+print("This is the second line")
+$ python3 hello.py
+Hello from a file
+This is the second line
+$

@@ -1,0 +1,14 @@
+{
+  "title": "The REPL: Python one line at a time",
+  "section": "A",
+  "kind": "transcript",
+  "intro": "Python can also run code one line at a time, showing each result immediately. Code examples online often look like this, so it pays to recognise it.",
+  "terms": [
+    { "term": "REPL", "definition": "Read–Evaluate–Print Loop: an interactive mode that reads one piece of code, runs it, shows the result, then waits for more." },
+    { "term": "Interactive mode", "definition": "Running Python by typing code directly, one statement at a time, instead of running a saved script." },
+    { "term": ">>> prompt", "definition": "The three angle brackets the Python REPL shows when it is ready for the next line of code." },
+    { "term": "Expression", "definition": "A piece of code that produces a value, such as 2 + 3 or \"hi\". An expression can be part of a larger statement." },
+    { "term": "Value", "definition": "A single piece of data that a program works with, such as the number 5 or the text \"hi\"." },
+    { "term": "Echo", "definition": "In the REPL, the automatic display of an expression's value after you enter it, without calling print." }
+  ]
+}

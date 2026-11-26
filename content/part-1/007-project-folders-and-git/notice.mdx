@@ -1,0 +1,16 @@
+## Reading the session
+
+1. **`mkdir weather-report`** makes a new **directory** for the **project**. **`cd weather-report`** ("change directory") moves the shell into it.
+2. **`git init`** turns the folder into a Git **repository**. Git stores its history in a hidden folder named `.git`, and prints that folder's full **path**.
+3. **`cat main.py`** shows the first version of the script (written in an editor between commands).
+4. **`git add main.py`** tells Git which file to include in the next snapshot. **`git commit -m "…"`** saves the snapshot with a message. Git replies with a short id, `6e19abc`, and a summary: one file changed, one line added.
+5. The script is edited to add a second line. **`git status --short`** reports ` M main.py`: the file is **M**odified since the last commit.
+6. A second `add` and `commit` saves the new version as `2d7a7ba`.
+7. **`git log --oneline`** lists the history, newest first: two commits, each with its id and message.
+
+## What to notice
+
+- **A project is a folder.** Everything for one program lives under one directory, and paths describe where each file is inside it.
+- **A commit is a named snapshot.** Each has a unique id (shortened here to seven characters) and a message saying what changed. Good messages make a project's history readable.
+- **This is how code is shared.** When you look at a Python project on GitHub, you are looking at a Git repository: its files, plus the commits that built them.
+- **This session was run for real.** Only the folder path was changed to a typical one. The ids on your machine will differ, because each id is calculated from the commit's contents, author and time.

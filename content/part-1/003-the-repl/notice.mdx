@@ -1,0 +1,15 @@
+## Reading the session
+
+1. **`python3`** with no file name starts Python in **interactive mode**. Python prints its version, then shows the **`>>>` prompt**.
+2. **`>>> 2 + 3`**: the person typed `2 + 3`, an **expression**. The REPL evaluates it, producing the **value** `5`, and displays it on the next line. This automatic display is called the **echo**. No `print` was needed.
+3. **`>>> print("hi")`**: a call to `print`. It writes `hi` to standard output, so `hi` appears. Note there are no quotation marks in the output.
+4. **`>>> "hi"`**: just the text, without `print`. The REPL echoes the value as `'hi'`, *with* quotation marks. The echo shows a value the way you would write it in code. `print` shows it the way a reader should see it.
+5. **`>>> print(2 + 3)`**: Python evaluates the argument `2 + 3` first, getting `5`, then calls `print` with that value.
+6. **`>>> exit()`** leaves the REPL, and the shell prompt `$` returns.
+
+## What to notice
+
+- **`>>>` means "this was typed in the REPL".** When you see it in documentation or a tutorial, the line after a `>>>` line (with no prompt) is the result.
+- **Echo happens only in the REPL.** A script with the single line `2 + 3` prints nothing. In a script, you must call `print` to see a value.
+- **Echo and `print` display text differently.** The echo shows `'hi'` with quotes; `print` shows `hi` without. Lesson 17 returns to this difference.
+- **The REPL is for trying things.** Each line runs as soon as you press Enter. Nothing is saved, so real programs live in `.py` files.

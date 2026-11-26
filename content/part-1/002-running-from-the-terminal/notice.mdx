@@ -1,0 +1,16 @@
+## Reading the session
+
+Lines that start with `$` are commands that a person typed. The `$` itself is the **shell prompt**: the shell shows it to say "ready for the next command". You do not type it. Every other line is output.
+
+1. **`pwd`** ("print working directory") asks the shell which folder it is in. The answer, `/Users/ada/projects/hello`, is the **current directory**.
+2. **`ls`** ("list") shows the files in the current directory. There is one: `hello.py`.
+3. **`cat hello.py`** shows the contents of the file. It is a two-line Python script. Nothing has run yet. Displaying code does not execute it.
+4. **`python3 hello.py`** is the important command. It starts the Python interpreter (`python3`) and tells it which script to run (`hello.py`). Python executes the script from top to bottom. Both `print` calls write to **standard output**, which is shown in the terminal.
+5. **`$`** appears again. The script has finished, and the shell is waiting for the next command.
+
+## What to notice
+
+- **A command names a program, then what it should work on.** In `python3 hello.py`, the program is `python3` and the file it works on is `hello.py`.
+- **Output appears where the command was typed.** `print` writes to standard output, and in a terminal, standard output is the terminal window.
+- **The file must be in the current directory** (or you must give its full location). If you were in a different folder, `python3 hello.py` would fail with "No such file or directory".
+- **On Windows**, the command is often `python hello.py` or `py hello.py` instead of `python3 hello.py`, and the prompt looks like `PS C:\Users\ada\projects\hello>` rather than `$`. The idea is identical.

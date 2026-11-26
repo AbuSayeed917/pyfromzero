@@ -1,0 +1,5 @@
+Shopping list
+- bread
+- milk
+- apples
+Total items: 3

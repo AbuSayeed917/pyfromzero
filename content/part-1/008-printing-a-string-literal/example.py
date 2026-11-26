@@ -1,0 +1,6 @@
+print("Hello")
+print("hello")
+print("Hello, world!")
+print("")
+print("   three spaces first")
+print("123")

@@ -1,0 +1,13 @@
+{
+  "title": "Packages and virtual environments",
+  "section": "A",
+  "kind": "transcript",
+  "intro": "Real projects use code written by other people. This session installs a package into a virtual environment, the standard way Python projects keep their tools separate.",
+  "terms": [
+    { "term": "Package", "definition": "A bundle of Python code, organised so it can be installed and used by other programs." },
+    { "term": "Third-party package", "definition": "A package that is not part of Python's standard library, written by someone else and installed separately, usually from the Python Package Index (PyPI)." },
+    { "term": "pip", "definition": "Python's standard tool for installing, upgrading and removing third-party packages." },
+    { "term": "Virtual environment", "definition": "A self-contained folder holding its own copy of the Python interpreter setup and its own installed packages, so each project's packages are kept separate." },
+    { "term": "Activate (an environment)", "definition": "To switch the current terminal session to use a virtual environment's Python and pip, instead of the system-wide ones." }
+  ]
+}

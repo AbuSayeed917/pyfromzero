@@ -1,0 +1,8 @@
+single quotes
+double quotes
+It's a sunny day
+She said "hello" to me
+This string
+spans three
+lines
+Triple single quotes work too

@@ -1,0 +1,14 @@
+{
+  "title": "Printing a string literal",
+  "section": "B",
+  "kind": "example",
+  "intro": "The most common argument to print is text written directly in the code. This lesson looks closely at exactly what is printed, character by character.",
+  "terms": [
+    { "term": "String", "definition": "A value that is a sequence of characters, used to represent text. Python's name for the string type is str." },
+    { "term": "String literal", "definition": "A string written directly in source code, between quotation marks, such as \"Hello\"." },
+    { "term": "Character", "definition": "One letter, digit, space, punctuation mark or other symbol. \"Hi!\" contains three characters." },
+    { "term": "Quotation marks", "definition": "The \" or ' characters that mark where a string literal starts and ends. They are not part of the string itself." },
+    { "term": "Empty string", "definition": "A string with no characters, written \"\". Printing it produces an empty line." },
+    { "term": "Case-sensitive", "definition": "Treating capital and lowercase letters as different. Python is case-sensitive: Hello and hello are different strings, and Print is not the same name as print." }
+  ]
+}

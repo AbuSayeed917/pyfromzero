@@ -1,0 +1,15 @@
+## Reading the session
+
+1. **`python3 -m venv .venv`** creates a **virtual environment** in a new folder named `.venv`. The `-m venv` part means "run the `venv` tool that comes with Python". Nothing is printed when it succeeds.
+2. **`source .venv/bin/activate`** **activates** the environment. The prompt changes to `(.venv) $`, a reminder that commands now use this environment's Python and pip.
+3. **`pip install rich`** downloads and installs the **third-party package** `rich` (a library for colourful terminal output). `rich` itself needs three other packages, so **pip** installs those too. The last line lists everything installed, with version numbers.
+4. **`pip list`** shows every package in this environment. The system-wide Python is untouched.
+5. **`deactivate`** switches back. The prompt returns to plain `$`.
+
+## What to notice
+
+- **Why environments exist.** Project A might need version 13 of a package and project B version 15. Giving each project its own environment means they never conflict.
+- **The prompt tells you which environment is active.** If you see `(.venv)` at the start of a prompt in a tutorial, the commands are running inside a virtual environment.
+- **Package names you will see in real code** come from installs like this one. A line `import rich` at the top of a Python file only works if `rich` has been installed.
+- **On Windows**, activation is `.venv\Scripts\activate` instead of `source .venv/bin/activate`.
+- **This session was run for real**, and only the download progress lines were shortened. Version numbers on your machine will differ, because packages keep being updated.
