@@ -1,0 +1,17 @@
+{
+  "parts": [
+    {
+      "number": 0,
+      "title": "Before you read",
+      "sections": [{ "id": "intro", "title": "Before you read" }]
+    },
+    {
+      "number": 1,
+      "title": "print, everywhere",
+      "sections": [
+        { "id": "A", "title": "The workspace" },
+        { "id": "B", "title": "Bare print" }
+      ]
+    }
+  ]
+}
