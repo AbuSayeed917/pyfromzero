@@ -1,0 +1,12 @@
+{
+  "title": "How programmers think",
+  "section": "intro",
+  "kind": "essay",
+  "intro": "Code is the final form of a solution. The thinking comes first, and you can learn that thinking as a method.",
+  "terms": [
+    { "term": "Algorithm", "definition": "A finite sequence of precise steps that solves a problem. A program is an algorithm written in a programming language." },
+    { "term": "Decomposition", "definition": "Breaking a problem into smaller problems that can each be solved on their own." },
+    { "term": "Pattern recognition", "definition": "Noticing that a problem, or part of one, has the same shape as a problem you have already solved." },
+    { "term": "Pseudocode", "definition": "Steps of an algorithm written in plain language, with the structure of code but without the strict rules of a programming language." }
+  ]
+}

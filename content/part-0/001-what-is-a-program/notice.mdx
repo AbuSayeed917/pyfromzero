@@ -1,0 +1,51 @@
+## A program is a list of instructions
+
+A computer does nothing by itself. It waits for instructions. A **program** is a sequence of those instructions, written down in advance, that the computer carries out when you **run** the program.
+
+Here is a complete Python program. It has two instructions, one per line:
+
+```python
+print("Good morning")
+print("The total is", 2 + 3)
+```
+
+When this program runs, the computer shows two lines of text:
+
+```text
+Good morning
+The total is 5
+```
+
+You will learn exactly what every character in that program means. For now, notice three facts about it.
+
+1. **It is text.** A program is written as plain text, using letters, digits and punctuation from an ordinary keyboard. This text is called **source code**, or just "code".
+2. **It follows strict rules.** The text is not written in English. It is written in a **programming language**, a set of rules that says exactly which words and symbols are allowed and what each one means. This program is written in the programming language called Python.
+3. **It runs from top to bottom.** The computer carries out the first line completely, then the second line. The order of the lines is the order of the actions.
+
+## The computer does what you wrote, not what you meant
+
+This is the most important fact about programming, and the reason code can feel unforgiving at first.
+
+A person reading a note can guess what you meant. A computer cannot guess. It carries out each instruction exactly as written. Change one character, and you change what happens:
+
+```python
+print("Good mornin")
+```
+
+This prints `Good mornin`. The computer does not notice the missing `g`, because from its point of view nothing is missing. The text inside the quotation marks is shown exactly as it is.
+
+Some mistakes break the rules of the language itself. Then the program does not run at all, and Python reports an error instead. Part 1 has a whole lesson on reading those error reports, because reading them calmly is a skill like any other.
+
+## Why exactness is a good thing
+
+Exactness feels strict, but it is what makes code readable. Every instruction means one thing, and that meaning never changes. Once you know what `print` does, you know what it does in every program you will ever read, written by anyone.
+
+That is the promise of this book. Python has a limited set of building blocks. If you learn what each one means, precisely, you can read any Python program, because every program is made from those same blocks.
+
+## Reading code is a separate skill from writing it
+
+Most courses start by asking you to write code. This book asks you to **read** it first.
+
+Reading code means looking at a program and being able to say, line by line, what the computer will do. You will practise this skill on hundreds of short programs. Each one introduces at most a few new ideas, and every new word is defined the first time it appears.
+
+By the end, a long program will not look like a wall of symbols. It will look like a list of instructions that you recognise.

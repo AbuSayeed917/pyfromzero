@@ -1,0 +1,34 @@
+## What the processor understands
+
+The part of a computer that carries out instructions is the processor. A processor understands only one thing: **machine code**, which is instructions encoded as binary numbers (patterns of 0s and 1s).
+
+People can write machine code, but it is slow and error-prone, because nothing about `10111000 00000010` says what it does. So programmers invented languages that are easier to read and write, plus programs that translate those languages into machine code.
+
+## The same calculation at four levels
+
+The figure below shows one task, "add 2 and 3, and show the result", written at four levels. Read it from the bottom (closest to the machine) to the top (closest to people).
+
+<LanguageLadder />
+
+## Low-level and high-level
+
+Languages near the bottom of the ladder are called **low-level languages**. Their instructions match what the processor does, step by step. **Assembly language** is the main example. It replaces each binary instruction with a short name, such as `mov` (move a value) and `add`.
+
+Languages near the top are called **high-level languages**. They are designed for people. One line of a high-level language can stand for dozens or hundreds of processor instructions. C is a high-level language, though an old and fairly close-to-the-machine one. Python is a very high-level language: compare the one line of Python with the six lines of C.
+
+"High-level" does not mean "advanced" or "difficult". It means the language is further away from the hardware and closer to human thinking.
+
+## How high-level code reaches the processor
+
+A processor cannot run Python or C directly. Something must translate them. There are two main approaches.
+
+- A **compiler** translates the whole program into machine code first, as a separate step. You then run the machine-code result. C is normally compiled.
+- An **interpreter** reads the source code and carries out its instructions itself, while the program runs. There is no separate machine-code file for you to run.
+
+Python is usually described as an interpreted language. The precise picture is slightly more detailed: the standard Python interpreter first compiles your code into an intermediate form called bytecode, then carries out that bytecode itself. You never see the bytecode, and you do not need it to read Python. The practical result is the one that matters: you write a `.py` file, you give it to the Python interpreter, and it runs.
+
+## Why this matters when reading code
+
+Every programming language makes a trade. Low-level languages give precise control over the hardware, at the cost of long, hard-to-read code. High-level languages hide the hardware, so code is short and readable, at the cost of some speed and control.
+
+Python sits firmly at the readable end. That is why a beginner can learn to read real Python programs, and why this book uses it.

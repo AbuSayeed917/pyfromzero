@@ -1,0 +1,14 @@
+{
+  "title": "Low-level and high-level languages",
+  "section": "intro",
+  "kind": "essay",
+  "intro": "The same calculation can be written in many languages. Some are close to what the hardware understands; others are close to what people understand.",
+  "terms": [
+    { "term": "Machine code", "definition": "Instructions encoded as binary numbers that a computer's processor carries out directly. It is the only form of code the hardware itself understands." },
+    { "term": "Assembly language", "definition": "A way of writing machine code with short names (such as mov and add) instead of binary numbers. Each line usually corresponds to one machine-code instruction." },
+    { "term": "Low-level language", "definition": "A programming language whose instructions map closely to what the processor does, such as machine code and assembly language." },
+    { "term": "High-level language", "definition": "A programming language designed to be read and written by people, where one line can stand for many processor instructions. Python is a high-level language." },
+    { "term": "Compiler", "definition": "A program that translates source code into another form, usually machine code, as a separate step before the program runs." },
+    { "term": "Interpreter", "definition": "A program that reads source code and carries out its instructions directly, without first producing a separate machine-code program." }
+  ]
+}

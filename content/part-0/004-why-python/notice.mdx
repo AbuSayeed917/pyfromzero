@@ -1,0 +1,55 @@
+## Reason 1: the syntax is readable
+
+The **syntax** of a language is its set of writing rules: which words and symbols are allowed, and how they must be arranged. Python's syntax was designed to be read.
+
+Three details show this:
+
+- Python uses English words where many languages use symbols. It writes `and`, `or` and `not`, where C writes `&&`, `||` and `!`.
+- Python uses indentation (spaces at the start of a line) to show which lines belong together. Many languages use curly brackets `{ }` for that, and also expect indentation by convention. In Python, the indentation you see *is* the structure.
+- Python needs very little "ceremony". Compare showing the number 5:
+
+C needs this:
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    printf("%d\n", 5);
+    return 0;
+}
+```
+
+Python needs this:
+
+```python
+print(5)
+```
+
+Less ceremony means that, when you read Python, most of the lines you see are about the actual problem.
+
+## Reason 2: the standard library
+
+A **library** is a collection of ready-made code that your programs can use. Python comes with a large one, the **standard library**, which is part of every Python installation.
+
+The standard library has tools for dates and times, reading and writing files, working with text, maths and statistics, data formats such as JSON and CSV, small databases, and much more. Python programmers often describe this as "batteries included". For a reader, it means a few well-known names appear again and again across many programs.
+
+## Reason 3: Python is used almost everywhere
+
+Learning to read Python is useful because so much code is written in it:
+
+- **Web back ends:** the server code behind websites, using tools such as Django, Flask and FastAPI.
+- **Data analysis:** cleaning, summarising and charting data, with pandas and matplotlib.
+- **Artificial intelligence and machine learning:** most research and production model code is written in Python.
+- **Automation:** small scripts that rename files, fill spreadsheets or call web services.
+- **Science and engineering:** simulations and number crunching, with NumPy and SciPy.
+
+## The honest costs
+
+Python is not the best choice for everything.
+
+- **Speed.** Python code usually runs much more slowly than the same algorithm written in C. For most programs this does not matter, because the program spends its time waiting for files, networks or people. Where speed matters, Python libraries often do the heavy work in fast compiled code behind the scenes.
+- **Mistakes found late.** Python checks many mistakes only at the moment the faulty line runs, rather than before the program starts. A typo in a rarely used part of a program can sit unnoticed until that part runs. Part 1 shows exactly what these error reports look like and how to read them.
+
+## Why this matters for a reader
+
+Readable syntax means less to decode. A famous standard library means the same tools appear in many programs. Wide use means the skill transfers: once you can read Python, you can read a large share of the code being written today.

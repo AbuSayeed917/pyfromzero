@@ -1,0 +1,13 @@
+{
+  "title": "What a program is",
+  "section": "intro",
+  "kind": "essay",
+  "intro": "Before reading any code, you need an exact idea of what code is and what a computer does with it.",
+  "terms": [
+    { "term": "Program", "definition": "A sequence of instructions that a computer executes, one after another, to perform a task." },
+    { "term": "Instruction", "definition": "One action written in a form the computer can carry out, such as \"show this text\" or \"add these two numbers\"." },
+    { "term": "Source code", "definition": "The text of a program as a person writes it, before the computer processes it. Often just called \"code\"." },
+    { "term": "Programming language", "definition": "A precisely defined set of rules for writing instructions as text. Python is one programming language." },
+    { "term": "Run (a program)", "definition": "To make the computer carry out a program's instructions. \"Execute\" means the same thing." }
+  ]
+}

@@ -1,0 +1,71 @@
+## Code comes last
+
+When you read a finished program, you see the result of decisions that were made before any code was written. Knowing how those decisions are made helps you read code, because you start to see *why* each part is there.
+
+The method below comes from the mathematician George Pólya, who described it in his book *How to Solve It* (1945). Programmers still use it.
+
+## Pólya's four steps
+
+1. **Understand the problem.** What do you have? What do you need to produce? Can you say the goal in one sentence?
+2. **Make a plan.** Decide the steps that get you from what you have to what you need.
+3. **Carry out the plan.** Follow the steps exactly. In programming, this is where code is written.
+4. **Look back.** Check the result. Does it answer the problem? Would the steps still work with different input?
+
+A precise plan made of steps is called an **algorithm**. Every program is an algorithm written in a programming language.
+
+## Two habits that make plans possible
+
+**Decomposition** means breaking a large problem into smaller problems. "Build a quiz app" is too large to plan in one go. "Show a question", "read an answer", "check the answer" and "keep a score" are each small enough to solve.
+
+**Pattern recognition** means noticing that a new problem has the same shape as an old one. "Find the oldest person in a list of people" and "find the most expensive item in a shopping list" are the same problem: find the largest value in a collection. Once you have solved one, you have solved both.
+
+## A worked example
+
+**The problem:** given a list of numbers, find the largest one.
+
+**Step 1, understand it.** We have a list, for example `4, 17, 9, 23, 8`. We need one number: the largest. For this list, the answer is `23`.
+
+**Step 2, make a plan.** Written in plain language with numbered steps, the plan looks like this. Writing steps this way, before writing real code, is called **pseudocode**.
+
+```text
+1. Look at the first number. Remember it as "the largest so far".
+2. Look at the next number.
+3. If it is bigger than "the largest so far", remember it instead.
+4. Repeat steps 2 and 3 until there are no numbers left.
+5. "The largest so far" is the answer.
+```
+
+**Step 3, carry it out by hand.**
+
+| Number looked at | Largest so far |
+|---|---|
+| 4 | 4 |
+| 17 | 17 |
+| 9 | 17 |
+| 23 | 23 |
+| 8 | 23 |
+
+The answer is `23`. The plan works.
+
+**Step 4, look back.** Does it work for a list with one number? Yes: step 1 remembers it, and there is nothing left to compare. Does it work when the largest number comes first? Yes: it is remembered in step 1 and never replaced.
+
+## The same plan as Python code
+
+Here is the plan written in Python. You are not expected to read it yet. Look at it only to see that each line matches a step of the pseudocode.
+
+```python
+numbers = [4, 17, 9, 23, 8]
+
+largest_so_far = numbers[0]
+for number in numbers:
+    if number > largest_so_far:
+        largest_so_far = number
+
+print(largest_so_far)
+```
+
+By the end of Part 1, every symbol in this program will be familiar, and you will be able to read it as easily as the table above.
+
+## What to take from this lesson
+
+When you read code that confuses you, ask the questions in reverse. What problem does this solve? What are the steps? Which lines carry out which step? Code is easier to read once you look for the plan inside it.

@@ -418,3 +418,70 @@ kbd {
   font-size: 0.8rem;
   color: var(--color-text-muted);
 }
+
+/* ---------- Diagrams ---------- */
+
+.language-ladder {
+  margin: 1.5rem 0;
+  max-width: none;
+}
+
+.language-ladder figcaption {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.75rem;
+}
+
+.language-ladder-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.language-ladder-axis {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  border-right: 2px solid var(--color-border);
+  padding-right: 0.25rem;
+  margin: 0;
+}
+
+.language-ladder-rungs {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.prose .language-ladder-rungs {
+  list-style: none;
+  padding-left: 0;
+}
+
+.language-ladder-rung {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 0.75rem 0.9rem;
+  min-width: 0;
+}
+
+.language-ladder-level {
+  font-weight: 700;
+  margin: 0 0 0.4rem;
+}
+
+.language-ladder-rung pre {
+  margin: 0 0 0.4rem;
+}
+
+.language-ladder-reader {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  margin: 0;
+}
