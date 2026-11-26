@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# pyfromzero
 
-## Getting Started
+A free, open-source online book with one goal: **after reading it, you can read and understand any Python code.**
 
-First, run the development server:
+- No exercises and no sign-up. You read.
+- Each Part follows one idea (first `print`, then variables, …) through every setting a programmer meets: scripts, functions, classes, trees, APIs, backends.
+- Every term is defined the first time it appears, in precise language.
+- Every code example is real Python. Its shown output is checked by running it.
+
+Read it at **https://abusayeed917.github.io/pyfromzero/**
+
+## Working on the book
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev              # http://localhost:3000/pyfromzero
+npm run check:examples   # runs every lesson's example.py and compares its output
+npm test                 # unit tests
+npm run e2e              # browser tests against the static export
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Lessons live in `content/part-<n>/<NNN>-<slug>/`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| File | Purpose |
+|---|---|
+| `meta.json` | title, section, kind, terms introduced |
+| `example.py` | the code shown in the lesson |
+| `output.txt` | exactly what `example.py` prints |
+| `notes.md` | line-by-line notes: `1: text` or `2-3: text` |
+| `notice.mdx` | the "What to notice" section |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Licences
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Code: [MIT](LICENSE)
+- Book text (everything in `content/`): [CC BY-SA 4.0](LICENSE-CONTENT)

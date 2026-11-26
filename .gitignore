@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# planning workspace
+.superpowers/
+
+# generated
+src/content/generated/
+/test-results/
+/playwright-report/
