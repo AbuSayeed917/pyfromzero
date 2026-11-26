@@ -899,3 +899,67 @@ main:focus {
     display: none;
   }
 }
+
+/* ---------- Reader tools ---------- */
+
+.selection-toolbar {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.selection-toolbar a,
+.selection-toolbar button {
+  font-size: 0.85rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  color: var(--color-text);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.selection-toolbar a:hover,
+.selection-toolbar button:hover {
+  background: var(--color-highlight);
+}
+
+.ask-ai {
+  margin-top: 2.5rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  max-width: 70ch;
+}
+
+.ask-ai h2 {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.ask-ai p {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.ask-ai-links {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.ask-ai-links a {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  text-decoration: none;
+}

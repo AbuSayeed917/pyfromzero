@@ -10,6 +10,9 @@ import { highlightPython } from "@/components/lesson/highlight";
 import { ArrowKeyNavigation } from "@/components/lesson/ArrowKeyNavigation";
 import { LessonPager, lessonHref } from "@/components/lesson/LessonPager";
 import { RecordVisit } from "@/components/RecordVisit";
+import { AskAboutLesson } from "@/components/reader/AskAboutLesson";
+import { SelectionToolbar } from "@/components/reader/SelectionToolbar";
+import { SITE_URL } from "@/siteConfig";
 import { OutputBlock } from "@/components/lesson/OutputBlock";
 import { TermsList } from "@/components/lesson/TermsList";
 import { TranscriptBlock } from "@/components/lesson/TranscriptBlock";
@@ -84,6 +87,12 @@ export default async function LessonPage({ params }: LessonPageProps) {
 
   const { default: Notice } = await noticeRegistry[lesson.id]();
   const { previous, next } = findNeighbours(book, lesson);
+  const aiLessonInfo = {
+    part: lesson.part,
+    number: lesson.number,
+    title: lesson.title,
+    url: `${SITE_URL}/part-${lesson.part}/${lesson.slug}`,
+  };
   const shouldShowNoticeHeading = lesson.kind !== "essay" && lesson.headings.length === 0;
 
   return (
@@ -109,6 +118,8 @@ export default async function LessonPage({ params }: LessonPageProps) {
         {shouldShowNoticeHeading && <h2 id="notice">What to notice</h2>}
         <Notice />
       </section>
+      <AskAboutLesson lesson={aiLessonInfo} />
+      <SelectionToolbar lesson={aiLessonInfo} articleSelector="article.lesson" />
       <LessonPager previous={previous} next={next} />
       <ArrowKeyNavigation
         previousHref={previous ? lessonHref(previous) : null}
