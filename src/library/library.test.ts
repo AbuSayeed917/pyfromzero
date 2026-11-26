@@ -111,3 +111,25 @@ describe("mergeLibraries", () => {
     expect(summary).toEqual({ bookmarksAdded: 1, notesAdded: 1, lessonsEdited: 2 });
   });
 });
+
+describe("validateLibraryJson rejects ids that are not lesson ids", () => {
+  it("rejects a bookmark named after a built-in object property", () => {
+    const raw = JSON.stringify({ bookmarks: ["constructor"], notes: [], edits: {} });
+
+    expect(() => validateLibraryJson(raw)).toThrow(/Not a pyfromzero library file: .*lesson id/);
+  });
+
+  it("rejects a note whose lesson id is toString", () => {
+    const raw = JSON.stringify({ bookmarks: [], notes: [{ ...NOTE, lessonId: "toString" }], edits: {} });
+
+    expect(() => validateLibraryJson(raw)).toThrow(/lesson id/);
+  });
+
+  it("rejects edits keyed by __proto__ or with odd block ids", () => {
+    const protoKey = '{"bookmarks":[],"notes":[],"edits":{"__proto__":{"notice":"x"}}}';
+    const oddBlock = JSON.stringify({ bookmarks: [], notes: [], edits: { "part-1/a": { "<b>": "x" } } });
+
+    expect(() => validateLibraryJson(protoKey)).toThrow(/lesson id/);
+    expect(() => validateLibraryJson(oddBlock)).toThrow(/block id/);
+  });
+});

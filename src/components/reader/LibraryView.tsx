@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { deleteNote, emptyLibrary, mergeLibraries, updateNote, validateLibraryJson, type Library } from "@/library/library";
+import { deleteNote, emptyLibrary, mergeLibraries, updateNote, validateLibraryJson, type Library, type Note } from "@/library/library";
 import { sanitizeHtml } from "@/library/sanitize";
 import { useLibrary } from "@/library/useLibrary";
 import { NoteItem } from "./NoteItem";
@@ -37,6 +37,14 @@ function downloadJson(library: Library): void {
   URL.revokeObjectURL(url);
 }
 
+function groupNotesByLesson(notes: readonly Note[]): [string, Note[]][] {
+  const groups = new Map<string, Note[]>();
+  for (const note of notes) {
+    groups.set(note.lessonId, [...(groups.get(note.lessonId) ?? []), note]);
+  }
+  return [...groups.entries()];
+}
+
 export function LibraryView({ lessons }: LibraryViewProps) {
   const { library, isStorageAvailable, update } = useLibrary();
   const [importResult, setImportResult] = useState<ImportResult>(null);
@@ -58,13 +66,12 @@ export function LibraryView({ lessons }: LibraryViewProps) {
     }
   }
 
-  const lessonTitle = (lessonId: string) => lessons[lessonId]?.title ?? lessonId;
-  const notesByLesson = Object.entries(
-    library.notes.reduce<Record<string, typeof library.notes>>(
-      (groups, note) => ({ ...groups, [note.lessonId]: [...(groups[note.lessonId] ?? []), note] }),
-      {},
-    ),
-  );
+  const findLesson = (lessonId: string): LessonLink | null => (Object.hasOwn(lessons, lessonId) ? lessons[lessonId] : null);
+  const renderLessonLink = (lessonId: string) => {
+    const lesson = findLesson(lessonId);
+    return lesson ? <Link href={lesson.href}>{lesson.title}</Link> : lessonId;
+  };
+  const notesByLesson = groupNotesByLesson(library.notes);
   const editedLessonIds = Object.keys(library.edits);
 
   return (
@@ -80,7 +87,7 @@ export function LibraryView({ lessons }: LibraryViewProps) {
           <ul className="library-list">
             {library.bookmarks.map((lessonId) => (
               <li key={lessonId}>
-                {lessons[lessonId] ? <Link href={lessons[lessonId].href}>{lessons[lessonId].title}</Link> : lessonId}
+                {renderLessonLink(lessonId)}
               </li>
             ))}
           </ul>
@@ -91,7 +98,7 @@ export function LibraryView({ lessons }: LibraryViewProps) {
         {notesByLesson.length === 0 && <p className="muted">No notes yet. Select text in a lesson and choose “Add note”.</p>}
         {notesByLesson.map(([lessonId, notes]) => (
           <div key={lessonId} className="library-note-group">
-            <h3>{lessons[lessonId] ? <Link href={lessons[lessonId].href}>{lessonTitle(lessonId)}</Link> : lessonId}</h3>
+            <h3>{renderLessonLink(lessonId)}</h3>
             <ul className="note-list">
               {notes.map((note) => (
                 <NoteItem
@@ -113,7 +120,7 @@ export function LibraryView({ lessons }: LibraryViewProps) {
           <ul className="library-list">
             {editedLessonIds.map((lessonId) => (
               <li key={lessonId}>
-                {lessons[lessonId] ? <Link href={lessons[lessonId].href}>{lessonTitle(lessonId)}</Link> : lessonId}
+                {renderLessonLink(lessonId)}
               </li>
             ))}
           </ul>

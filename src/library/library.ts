@@ -1,5 +1,9 @@
 export const LIBRARY_STORAGE_KEY = "pyfromzero.library.v1";
 
+// Ids are checked against these shapes so names like "__proto__" or "toString" can never become object keys.
+const LESSON_ID = /^part-\d+\/[a-z0-9-]+$/;
+const BLOCK_ID = /^[a-z0-9-]+$/;
+
 export type Note = { id: string; lessonId: string; quote: string; text: string; createdAt: string };
 
 export type LessonEdits = Readonly<Record<string, string>>;
@@ -40,6 +44,16 @@ function describeShapeProblem(value: unknown): string | null {
   if (!isStringArray(candidate.bookmarks)) return "bookmarks must be a list of lesson ids";
   if (!Array.isArray(candidate.notes) || !candidate.notes.every(isNote)) return "notes are malformed";
   if (!isEdits(candidate.edits)) return "edits are malformed";
+  const lessonIds = [
+    ...candidate.bookmarks,
+    ...(candidate.notes as Note[]).map((note) => note.lessonId),
+    ...Object.keys(candidate.edits),
+  ];
+  const badLessonId = lessonIds.find((id) => !LESSON_ID.test(id));
+  if (badLessonId !== undefined) return `"${badLessonId}" is not a lesson id`;
+  const blockIds = Object.values(candidate.edits).flatMap((blocks) => Object.keys(blocks));
+  const badBlockId = blockIds.find((id) => !BLOCK_ID.test(id));
+  if (badBlockId !== undefined) return `"${badBlockId}" is not a block id`;
   return null;
 }
 
@@ -100,10 +114,13 @@ export function mergeLibraries(current: Library, imported: Library): { library: 
   const newBookmarks = imported.bookmarks.filter((id) => !current.bookmarks.includes(id));
   const knownNoteIds = new Set(current.notes.map((note) => note.id));
   const newNotes = imported.notes.filter((note) => !knownNoteIds.has(note.id));
-  const mergedEdits = { ...current.edits };
-  for (const [lessonId, blocks] of Object.entries(imported.edits)) {
-    mergedEdits[lessonId] = { ...(current.edits[lessonId] ?? {}), ...blocks };
-  }
+  const mergedEdits = Object.fromEntries([
+    ...Object.entries(current.edits),
+    ...Object.entries(imported.edits).map(([lessonId, blocks]) => [
+      lessonId,
+      { ...(Object.hasOwn(current.edits, lessonId) ? current.edits[lessonId] : {}), ...blocks },
+    ]),
+  ]);
   return {
     library: {
       bookmarks: [...current.bookmarks, ...newBookmarks],
