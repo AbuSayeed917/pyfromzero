@@ -11,7 +11,8 @@ import { ArrowKeyNavigation } from "@/components/lesson/ArrowKeyNavigation";
 import { LessonPager, lessonHref } from "@/components/lesson/LessonPager";
 import { RecordVisit } from "@/components/RecordVisit";
 import { AskAboutLesson } from "@/components/reader/AskAboutLesson";
-import { SelectionToolbar } from "@/components/reader/SelectionToolbar";
+import { BookmarkToggle } from "@/components/reader/BookmarkToggle";
+import { LessonReaderTools } from "@/components/reader/LessonReaderTools";
 import { SITE_URL } from "@/siteConfig";
 import { OutputBlock } from "@/components/lesson/OutputBlock";
 import { TermsList } from "@/components/lesson/TermsList";
@@ -104,6 +105,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
           Part {lesson.part} · Lesson {lesson.number}: {lesson.title}
         </h1>
         {lesson.intro && <p className="lesson-intro">{lesson.intro}</p>}
+        {!lesson.isFixture && <BookmarkToggle lessonId={lesson.id} />}
       </header>
       <TermsList terms={lesson.terms} />
       <LessonCode lesson={lesson} />
@@ -119,7 +121,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
         <Notice />
       </section>
       <AskAboutLesson lesson={aiLessonInfo} />
-      <SelectionToolbar lesson={aiLessonInfo} articleSelector="article.lesson" />
+      <LessonReaderTools lessonId={lesson.id} lesson={aiLessonInfo} />
       <LessonPager previous={previous} next={next} />
       <ArrowKeyNavigation
         previousHref={previous ? lessonHref(previous) : null}

@@ -51,6 +51,9 @@ export function MobileContentsButton({ tree }: SidebarProps) {
           <Link href="/glossary" onClick={closeDialog}>
             Glossary
           </Link>
+          <Link href="/library" onClick={closeDialog}>
+            My library
+          </Link>
         </nav>
         <ContentsTree tree={tree} onNavigate={closeDialog} />
       </dialog>
