@@ -1,0 +1,37 @@
+{
+  "title": "Printing True, None and lists",
+  "section": "B",
+  "kind": "example",
+  "intro": "print accepts any value, not only strings and numbers. Each type has its own way of being shown, and strings inside other values are shown with their quotes.",
+  "terms": [
+    {
+      "term": "Boolean (bool)",
+      "definition": "The type with exactly two values, True and False. They are written with capital letters and without quotes."
+    },
+    {
+      "term": "List",
+      "definition": "A value that holds several values in order, written between square brackets and separated by commas, such as [1, 2, 3]. Section G covers lists fully."
+    },
+    {
+      "term": "Representation (repr)",
+      "definition": "A way of showing a value as it would be written in code, so strings keep their quotation marks. The built-in function repr returns it; the REPL's echo uses it."
+    }
+  ],
+  "links": [
+    {
+      "title": "Truth values: True and False",
+      "url": "https://docs.python.org/3/library/stdtypes.html#truth-value-testing",
+      "kind": "docs"
+    },
+    {
+      "title": "Lists (tutorial)",
+      "url": "https://docs.python.org/3/tutorial/introduction.html#lists",
+      "kind": "docs"
+    },
+    {
+      "title": "repr()",
+      "url": "https://docs.python.org/3/library/functions.html#repr",
+      "kind": "docs"
+    }
+  ]
+}

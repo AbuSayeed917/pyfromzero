@@ -1,0 +1,37 @@
+{
+  "title": "Naming variables",
+  "section": "C",
+  "kind": "example",
+  "intro": "Variable names follow a few strict rules, plus conventions that experienced programmers expect. Recognising them makes real code faster to read.",
+  "terms": [
+    {
+      "term": "Identifier",
+      "definition": "A name in code, such as a variable name. It may contain letters, digits and underscores, must not start with a digit, and must not be a keyword."
+    },
+    {
+      "term": "Keyword",
+      "definition": "A word reserved by Python for its own syntax, such as if, for, def, True and None. A keyword cannot be used as a variable name."
+    },
+    {
+      "term": "snake_case",
+      "definition": "The Python convention for variable names: all lowercase, with words separated by underscores, as in first_name."
+    }
+  ],
+  "links": [
+    {
+      "title": "Identifiers and keywords (language reference)",
+      "url": "https://docs.python.org/3/reference/lexical_analysis.html#identifiers",
+      "kind": "docs"
+    },
+    {
+      "title": "PEP 8: naming conventions",
+      "url": "https://peps.python.org/pep-0008/#naming-conventions",
+      "kind": "reading"
+    },
+    {
+      "title": "The keyword module",
+      "url": "https://docs.python.org/3/library/keyword.html",
+      "kind": "docs"
+    }
+  ]
+}

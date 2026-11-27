@@ -1,0 +1,6 @@
+Hello
+None
+Hi
+<class 'NoneType'>
+5
+<class 'int'>

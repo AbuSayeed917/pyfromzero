@@ -1,0 +1,8 @@
+True
+False
+None
+[1, 2, 3]
+['apple', 'pear']
+apple
+'apple'
+[]

@@ -20,7 +20,9 @@ test("Next walks through every lesson and stops at the last", async ({ page }) =
     await expect(page).not.toHaveURL(urlBefore);
   }
 
-  await expect(page).toHaveURL(/\/part-1\/integers-and-floats\/?$/);
+  const index = (await (await page.request.get("/pyfromzero/search-index.json")).json()) as { url: string }[];
+  const lastLessonUrl = index[index.length - 1].url;
+  await expect(page).toHaveURL(new RegExp(`${lastLessonUrl}/?$`));
   await expect(pager.getByRole("link", { name: /Next/ })).toHaveCount(0);
 });
 

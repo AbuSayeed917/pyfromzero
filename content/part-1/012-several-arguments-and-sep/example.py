@@ -1,0 +1,7 @@
+print("apples", "bananas", "cherries")
+print("Total:", 3 + 4)
+print(1, 2.5, "three")
+print("2026", "11", "27", sep="-")
+print("a", "b", "c", sep="")
+print("one", "two", sep=" | ")
+print("Total:", 7, sep=" ")

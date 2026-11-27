@@ -1,0 +1,32 @@
+{
+  "title": "Escape sequences: \\n, \\t and \\\\",
+  "section": "B",
+  "kind": "example",
+  "intro": "Some characters cannot be typed directly inside a string, such as a new line or a tab. Python uses a backslash followed by a letter to write them.",
+  "terms": [
+    {
+      "term": "Backslash",
+      "definition": "The character \\. Inside a string literal it starts an escape sequence instead of standing for itself."
+    },
+    {
+      "term": "Escape sequence",
+      "definition": "A backslash followed by one or more characters inside a string literal, standing for a single special character. \\n is a newline and \\t is a tab."
+    },
+    {
+      "term": "Tab character",
+      "definition": "An invisible character, written \\t, that moves the output along to the next tab stop. It is often used to line text up in columns."
+    }
+  ],
+  "links": [
+    {
+      "title": "Escape sequences (language reference)",
+      "url": "https://docs.python.org/3/reference/lexical_analysis.html#escape-sequences",
+      "kind": "docs"
+    },
+    {
+      "title": "Strings in the tutorial",
+      "url": "https://docs.python.org/3/tutorial/introduction.html#text",
+      "kind": "docs"
+    }
+  ]
+}

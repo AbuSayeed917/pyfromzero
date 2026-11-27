@@ -1,0 +1,4 @@
+- **A backslash changes the meaning of the next character.** `\n` is not a backslash and an n; it is one newline character.
+- **The escape sequences you will meet most:** `\n` (newline), `\t` (tab), `\\` (a real backslash), `\'` and `\"` (quotation marks).
+- **The output contains no backslashes** unless the code has a doubled one. When you read a string with backslashes, translate each escape sequence before you predict the output.
+- **Watch for this mistake in real code:** a Windows path such as `"C:\new"` contains `\n`, which becomes a newline. Doubling the backslashes, or the "raw string" `r"C:\new"` you will meet later, avoids it.

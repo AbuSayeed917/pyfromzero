@@ -1,0 +1,3 @@
+- **A line of output can be built by several print calls.** Only the calls whose `end` is a newline (the default) finish the line.
+- **`end` is printed after the items, once.** `sep` goes between items; `end` goes after the last one.
+- **Reading tip:** when you see `end=""` or `end=" "` in real code, expect the next print to continue the same line. Progress bars and countdowns are often built this way.

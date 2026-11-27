@@ -1,0 +1,7 @@
+apples bananas cherries
+Total: 7
+1 2.5 three
+2026-11-27
+abc
+one | two
+Total: 7

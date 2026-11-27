@@ -1,0 +1,32 @@
+{
+  "title": "Several arguments and sep",
+  "section": "B",
+  "kind": "example",
+  "intro": "One call to print can show several values on the same line. A setting called sep decides what goes between them.",
+  "terms": [
+    {
+      "term": "Positional argument",
+      "definition": "An argument identified by its position in the call: first, second, third. print shows its positional arguments in that order."
+    },
+    {
+      "term": "Keyword argument",
+      "definition": "An argument given with a name and an equals sign, such as sep=\"-\". The name says which setting it controls, so its position does not matter."
+    },
+    {
+      "term": "Separator",
+      "definition": "Text placed between items. For print, the separator is set with the keyword argument sep, and it is one space unless you change it."
+    }
+  ],
+  "links": [
+    {
+      "title": "print() and its sep argument",
+      "url": "https://docs.python.org/3/library/functions.html#print",
+      "kind": "docs"
+    },
+    {
+      "title": "Keyword arguments (tutorial)",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html#keyword-arguments",
+      "kind": "docs"
+    }
+  ]
+}

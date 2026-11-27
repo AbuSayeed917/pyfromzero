@@ -1,0 +1,7 @@
+print("Line one\nLine two")
+print("Name:\tAda")
+print("Score:\t92")
+print("C:\\Users\\ada")
+print('It\'s fine')
+print("She said \"hi\"")
+print("Tab\tthen\nnew line")

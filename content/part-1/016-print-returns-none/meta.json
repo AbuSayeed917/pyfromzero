@@ -1,0 +1,32 @@
+{
+  "title": "print gives back None",
+  "section": "B",
+  "kind": "example",
+  "intro": "Every function call produces a value. print's job is to show text, and the value it hands back is a special one, None.",
+  "terms": [
+    {
+      "term": "Return value",
+      "definition": "The value a function call produces, which takes the place of the call in the surrounding expression. type(42) returns the type int."
+    },
+    {
+      "term": "None",
+      "definition": "Python's special value meaning \"no value here\". Its type is NoneType. Functions with nothing useful to give back, such as print, return None."
+    },
+    {
+      "term": "Side effect",
+      "definition": "Something a function does besides returning a value, such as writing to the screen. Showing text is print's side effect; None is its return value."
+    }
+  ],
+  "links": [
+    {
+      "title": "The None object",
+      "url": "https://docs.python.org/3/library/constants.html#None",
+      "kind": "docs"
+    },
+    {
+      "title": "len() and other built-in functions",
+      "url": "https://docs.python.org/3/library/functions.html#len",
+      "kind": "docs"
+    }
+  ]
+}

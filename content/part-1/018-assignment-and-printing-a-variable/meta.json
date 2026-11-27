@@ -1,0 +1,41 @@
+{
+  "title": "Assigning a value, then printing it",
+  "section": "C",
+  "kind": "example",
+  "intro": "A variable is a name for a value. You create it once, then print it, or use it, by writing its name.",
+  "terms": [
+    {
+      "term": "Object",
+      "definition": "A value stored in the computer's memory, together with its type. Every value in Python, from 5 to \"Hello\", is an object."
+    },
+    {
+      "term": "Variable",
+      "definition": "A name bound to an object, so the program can refer to the object later by that name."
+    },
+    {
+      "term": "Assignment",
+      "definition": "A statement that binds a name to a value, written name = value. The value on the right is evaluated first, then the name on the left is bound to it."
+    },
+    {
+      "term": "= (assignment operator)",
+      "definition": "The symbol that makes an assignment. It does not mean \"is equal to\" as in maths; it means \"bind the name on the left to the value on the right\"."
+    }
+  ],
+  "links": [
+    {
+      "title": "Variables and assignment (tutorial)",
+      "url": "https://docs.python.org/3/tutorial/introduction.html#numbers",
+      "kind": "docs"
+    },
+    {
+      "title": "Assignment statements (language reference)",
+      "url": "https://docs.python.org/3/reference/simple_stmts.html#assignment-statements",
+      "kind": "docs"
+    },
+    {
+      "title": "Python glossary: object",
+      "url": "https://docs.python.org/3/glossary.html#term-object",
+      "kind": "docs"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+REPORT
+
+Name: Ada
+Score: 92
+
+
+End of report
+(one more line)

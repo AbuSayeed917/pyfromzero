@@ -1,0 +1,8 @@
+print(True)
+print(False)
+print(None)
+print([1, 2, 3])
+print(["apple", "pear"])
+print("apple")
+print(repr("apple"))
+print([])

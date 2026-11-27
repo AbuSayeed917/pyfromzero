@@ -1,0 +1,19 @@
+{
+  "title": "An empty print() and blank lines",
+  "section": "B",
+  "kind": "example",
+  "intro": "Calling print with nothing inside the parentheses is not a mistake. It prints an empty line, which programs use to space out their output.",
+  "terms": [
+    {
+      "term": "Call with no arguments",
+      "definition": "A function call whose parentheses are empty, such as print(). The parentheses are still required; without them, the function is named but not called."
+    }
+  ],
+  "links": [
+    {
+      "title": "print() reference",
+      "url": "https://docs.python.org/3/library/functions.html#print",
+      "kind": "docs"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+Line one
+Line two
+Name:	Ada
+Score:	92
+C:\Users\ada
+It's fine
+She said "hi"
+Tab	then
+new line

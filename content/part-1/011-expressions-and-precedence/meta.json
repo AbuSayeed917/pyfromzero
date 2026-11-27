@@ -1,0 +1,49 @@
+{
+  "title": "Printing the result of a calculation",
+  "section": "B",
+  "kind": "example",
+  "intro": "The argument to print does not have to be written out in full. It can be a calculation, and Python works out the answer before print sees it.",
+  "terms": [
+    {
+      "term": "Operator",
+      "definition": "A symbol that tells Python to perform an operation on values, such as + for addition or * for multiplication."
+    },
+    {
+      "term": "Operand",
+      "definition": "A value that an operator works on. In 2 + 3, the operands are 2 and 3."
+    },
+    {
+      "term": "Arithmetic operator",
+      "definition": "An operator for maths: + (add), - (subtract), * (multiply), / (divide) and ** (raise to a power)."
+    },
+    {
+      "term": "Evaluate",
+      "definition": "To work out the value of an expression. Python evaluates 2 + 3 to get 5."
+    },
+    {
+      "term": "Operator precedence",
+      "definition": "The rules that decide which operation happens first when an expression has several. Multiplication happens before addition, as in school maths."
+    },
+    {
+      "term": "Parentheses (grouping)",
+      "definition": "Round brackets around part of an expression, telling Python to evaluate that part first, as in (2 + 3) * 4."
+    }
+  ],
+  "links": [
+    {
+      "title": "Numeric operations (official docs)",
+      "url": "https://docs.python.org/3/library/stdtypes.html#numeric-types-int-float-complex",
+      "kind": "docs"
+    },
+    {
+      "title": "Operator precedence table",
+      "url": "https://docs.python.org/3/reference/expressions.html#operator-precedence",
+      "kind": "docs"
+    },
+    {
+      "title": "Using Python as a calculator (tutorial)",
+      "url": "https://docs.python.org/3/tutorial/introduction.html#numbers",
+      "kind": "docs"
+    }
+  ]
+}

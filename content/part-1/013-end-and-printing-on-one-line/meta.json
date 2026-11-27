@@ -1,0 +1,28 @@
+{
+  "title": "end, and printing on one line",
+  "section": "B",
+  "kind": "example",
+  "intro": "Every print finishes its line, so the next print starts on a new one. A second setting, end, changes what print writes at the finish.",
+  "terms": [
+    {
+      "term": "Newline",
+      "definition": "The invisible character that ends a line of text. The next text appears at the start of the following line. Lesson 15 shows how to write it."
+    },
+    {
+      "term": "Default value",
+      "definition": "The value a setting uses when you do not give one. For print, end defaults to a newline and sep defaults to one space."
+    }
+  ],
+  "links": [
+    {
+      "title": "print() and its end argument",
+      "url": "https://docs.python.org/3/library/functions.html#print",
+      "kind": "docs"
+    },
+    {
+      "title": "Fancier output formatting (tutorial)",
+      "url": "https://docs.python.org/3/tutorial/inputoutput.html",
+      "kind": "docs"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "title": "Reassignment and order of execution",
+  "section": "C",
+  "kind": "example",
+  "intro": "A variable can be given a new value at any time. What print shows depends on which assignment ran most recently, so reading code means tracking order.",
+  "terms": [
+    {
+      "term": "Reassignment",
+      "definition": "Assigning a new value to a name that already has one. The name is re-bound to the new object; the old value is no longer reachable through that name."
+    },
+    {
+      "term": "Program state",
+      "definition": "The values that every variable holds at a particular moment while a program runs. Each assignment changes the state."
+    }
+  ],
+  "links": [
+    {
+      "title": "Assignment statements (language reference)",
+      "url": "https://docs.python.org/3/reference/simple_stmts.html#assignment-statements",
+      "kind": "docs"
+    },
+    {
+      "title": "Python Tutor: watch variables change step by step",
+      "url": "https://pythontutor.com/visualize.html#mode=edit",
+      "kind": "reading"
+    }
+  ]
+}
