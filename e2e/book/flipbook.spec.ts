@@ -126,3 +126,14 @@ test("on a phone the book never makes the page scroll sideways", async ({ page }
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test("nothing scrolls sideways inside a page", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await openBook(page, "/pyfromzero/part-0/a-tour-of-a-real-codebase/");
+
+  const scrollers = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>(".book .book-page-content *")].filter((element) => element.scrollWidth > element.clientWidth + 1 && getComputedStyle(element).overflowX !== "visible").length,
+  );
+
+  expect(scrollers).toBe(0);
+});

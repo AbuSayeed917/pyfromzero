@@ -101,7 +101,13 @@ export default async function LessonPage({ params }: LessonPageProps) {
   const shouldShowNoticeHeading = lesson.kind !== "essay" && lesson.headings.length === 0;
 
   return (
-    <Flipbook lessonNumber={lesson.number} title={lesson.title} runningHeadRight={`Part ${part.number} · ${section.title}`}>
+    <Flipbook
+      lessonNumber={lesson.number}
+      title={lesson.title}
+      runningHeadRight={`Part ${part.number} · ${section.title}`}
+      previousHref={previous ? lessonHref(previous) : null}
+      nextHref={next ? lessonHref(next) : null}
+    >
     <article className="lesson lesson-root" data-flow-container>
       <LessonEditProvider lessonId={lesson.id} articleSelector="article.lesson">
       {!lesson.isFixture && <RecordVisit lessonId={lesson.id} />}

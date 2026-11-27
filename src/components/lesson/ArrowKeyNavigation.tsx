@@ -19,7 +19,9 @@ export function ArrowKeyNavigation({ previousHref, nextHref }: ArrowKeyNavigatio
       const hasModifier = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
       if (hasModifier || event.defaultPrevented || isTypingTarget(document.activeElement)) return;
       const isOpenDialog = document.querySelector("dialog[open]") !== null;
-      if (isOpenDialog) return;
+      // In book view the flipbook owns the arrow keys and turns pages instead.
+      const isBookShown = document.querySelector('.flipbook[data-view="book"][data-state="ready"]') !== null;
+      if (isOpenDialog || isBookShown) return;
 
       const targetHref = event.key === "ArrowLeft" ? previousHref : event.key === "ArrowRight" ? nextHref : null;
       if (targetHref === null) return;

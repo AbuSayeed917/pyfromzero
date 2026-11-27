@@ -1,8 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { collectFlowBlocks, measureBlocks, renderSlice, type FlowBlock } from "./flowBlocks";
+import { pageRoles } from "./pageRoles";
 import { paginate, type BookPage } from "./paginate";
+import { initialTurnState, reduceTurn, type TurnAction, type TurnState } from "./turns";
+import { useBookInput, type BookCommand } from "./useBookInput";
 import { useBookLayout } from "./useBookLayout";
 import { useIsHydrated, useViewPreference } from "./useViewPreference";
 import type { BookView } from "./viewPreference";
@@ -11,12 +25,18 @@ type FlipbookProps = {
   lessonNumber: number;
   title: string;
   runningHeadRight: string;
+  previousHref: string | null;
+  nextHref: string | null;
   children: ReactNode;
 };
 
 type PaginationState = { status: "pending" } | { status: "error" } | { status: "ready"; pages: BookPage[] };
 
 const REPAGINATE_DELAY_MS = 150;
+const TURN_MS = 600;
+const FADE_MS = 150;
+const TURN_IN_STORAGE_KEY = "pyfromzero.turnIn";
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 // Browsers only download a font once text needs it, so measuring before that would use the fallback font's sizes.
 async function loadBookFonts(measurer: HTMLElement): Promise<void> {
@@ -30,40 +50,64 @@ async function loadBookFonts(measurer: HTMLElement): Promise<void> {
   await document.fonts.ready;
 }
 
-function pageIndexFromHash(hash: string, pages: readonly BookPage[], findTermPage: (termId: string) => number | null): number | null {
-  if (hash === "#page-last") return pages.length - 1;
+function pageIndexFromHash(hash: string, pageCount: number, findTermPage: (termId: string) => number | null): number | null {
+  if (hash === "#page-last") return pageCount - 1;
   const pageMatch = /^#page-(\d+)$/.exec(hash);
-  if (pageMatch) return Math.min(Math.max(Number(pageMatch[1]) - 1, 0), pages.length - 1);
+  if (pageMatch) return Math.min(Math.max(Number(pageMatch[1]) - 1, 0), pageCount - 1);
   const termMatch = /^#(term-[a-z0-9-]+)$/.exec(hash);
   return termMatch ? findTermPage(termMatch[1]) : null;
 }
 
-function visiblePageIndexes(pageIndex: number, mode: "spread" | "single", pageCount: number): number[] {
-  if (mode === "single") return [pageIndex];
-  const leftIndex = pageIndex - (pageIndex % 2);
-  return [leftIndex, leftIndex + 1].filter((index) => index < pageCount);
+function describePosition(firstPage: number, lastPage: number, pageCount: number): string {
+  return firstPage === lastPage ? `Page ${firstPage + 1} of ${pageCount}` : `Page ${firstPage + 1}–${lastPage + 1} of ${pageCount}`;
 }
 
-function describePosition(visible: readonly number[], pageCount: number): string {
-  const first = visible[0] + 1;
-  const last = visible[visible.length - 1] + 1;
-  return first === last ? `Page ${first} of ${pageCount}` : `Page ${first}–${last} of ${pageCount}`;
+function subscribeToReducedMotion(onChange: () => void): () => void {
+  const query = window.matchMedia(REDUCED_MOTION_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
 }
 
-export function Flipbook({ lessonNumber, title, runningHeadRight, children }: FlipbookProps) {
+function useIsReducedMotion(): boolean {
+  return useSyncExternalStore(
+    subscribeToReducedMotion,
+    () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
+    () => false,
+  );
+}
+
+export function Flipbook({ lessonNumber, title, runningHeadRight, previousHref, nextHref, children }: FlipbookProps) {
+  const router = useRouter();
   const { view, changeView: storeView } = useViewPreference();
   const isHydrated = useIsHydrated();
-  const [pagination, setPagination] = useState<PaginationState>({ status: "pending" });
-  const [pageIndex, setPageIndex] = useState(0);
+  const isReducedMotion = useIsReducedMotion();
   const layout = useBookLayout();
   const contentHeight = layout.pageSize.contentHeight;
+  const [pagination, setPagination] = useState<PaginationState>({ status: "pending" });
+  const [entryDirection, setEntryDirection] = useState<"forward" | "back" | null>(null);
   const sourceRef = useRef<HTMLDivElement>(null);
   const measurerRef = useRef<HTMLDivElement>(null);
+  const bookRef = useRef<HTMLElement>(null);
   const blocksRef = useRef<FlowBlock[]>([]);
   const pageContentRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const hasAppliedHashRef = useRef(false);
   const initialHashRef = useRef<string | null>(null);
   const hasReaderTurnedRef = useRef(false);
+  const firstVisiblePageRef = useRef(0);
+
+  const pages = useMemo(() => (pagination.status === "ready" ? pagination.pages : []), [pagination]);
+  const isSpread = layout.mode === "spread";
+  const stepCount = isSpread ? Math.ceil(pages.length / 2) : pages.length;
+  const stepCountRef = useRef(stepCount);
+  useLayoutEffect(() => {
+    stepCountRef.current = stepCount;
+  }, [stepCount]);
+  // Each action carries the step count it was sent with, so the reducer never reads a ref during render.
+  const [turnState, dispatchCounted] = useReducer(
+    (state: TurnState, action: TurnAction & { stepCount: number }) => reduceTurn(state, action, action.stepCount),
+    initialTurnState(0),
+  );
+  const dispatchTurn = useCallback((action: TurnAction) => dispatchCounted({ ...action, stepCount: stepCountRef.current }), []);
+  const stepForPage = useCallback((pageIndex: number) => (isSpread ? Math.floor(pageIndex / 2) : pageIndex), [isSpread]);
 
   const repaginate = useCallback(async () => {
     const source = sourceRef.current;
@@ -73,10 +117,10 @@ export function Flipbook({ lessonNumber, title, runningHeadRight, children }: Fl
     try {
       await loadBookFonts(measurer);
       const blocks = collectFlowBlocks(source);
-      const pages = paginate(measureBlocks(blocks, measurer), contentHeight);
+      const nextPages = paginate(measureBlocks(blocks, measurer), contentHeight);
       measurer.replaceChildren();
       blocksRef.current = blocks;
-      setPagination({ status: "ready", pages });
+      setPagination({ status: "ready", pages: nextPages });
     } catch (error) {
       console.error("Could not lay out the lesson as book pages; showing it as one page instead", error);
       setPagination({ status: "error" });
@@ -89,32 +133,25 @@ export function Flipbook({ lessonNumber, title, runningHeadRight, children }: Fl
     const source = sourceRef.current;
     if (!source) return;
     let timer: number | undefined;
-    // Saved edits, new notes and hydration all change the source; the pages must follow.
-    const observer = new MutationObserver(() => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => void repaginate(), REPAGINATE_DELAY_MS);
-    });
-    observer.observe(source, { childList: true, subtree: true, characterData: true });
-    const scheduleFromFonts = () => {
+    const scheduleRepaginate = () => {
       window.clearTimeout(timer);
       timer = window.setTimeout(() => void repaginate(), REPAGINATE_DELAY_MS);
     };
-    document.fonts.addEventListener("loadingdone", scheduleFromFonts);
+    // Saved edits, new notes, hydration and late fonts all change the layout; the pages must follow.
+    const observer = new MutationObserver(scheduleRepaginate);
+    observer.observe(source, { childList: true, subtree: true, characterData: true });
+    document.fonts.addEventListener("loadingdone", scheduleRepaginate);
     return () => {
-      document.fonts.removeEventListener("loadingdone", scheduleFromFonts);
+      document.fonts.removeEventListener("loadingdone", scheduleRepaginate);
       observer.disconnect();
       window.clearTimeout(timer);
     };
   }, [view, repaginate]);
 
-  const pages = useMemo(() => (pagination.status === "ready" ? pagination.pages : []), [pagination]);
-
   useLayoutEffect(() => {
     if (pagination.status !== "ready") return;
     pagination.pages.forEach((page, index) => {
-      const content = pageContentRefs.current[index];
-      if (!content) return;
-      content.replaceChildren(
+      pageContentRefs.current[index]?.replaceChildren(
         ...page.slices.map((slice) => renderSlice(blocksRef.current[slice.blockId], slice)),
       );
     });
@@ -125,34 +162,86 @@ export function Flipbook({ lessonNumber, title, runningHeadRight, children }: Fl
     return index === -1 ? null : index;
   }, []);
 
+  // Re-cutting (fonts finishing, edits, a new page size) can change the page count, so the address keeps
+  // deciding the page until the reader turns one; after that, the first page they were looking at does.
   useLayoutEffect(() => {
     if (pagination.status !== "ready") return;
-    // Re-cutting (fonts finishing, edits) can change the page count, so the address keeps deciding the page until the reader turns one.
-    if (!hasReaderTurnedRef.current) {
-      hasAppliedHashRef.current = true;
-      const fromHash = pageIndexFromHash(initialHashRef.current ?? "", pagination.pages, findTermPage);
-      if (fromHash !== null) setPageIndex(fromHash);
-      return;
-    }
-    setPageIndex((current) => Math.min(current, pagination.pages.length - 1));
-  }, [pagination, findTermPage]);
+    const pageCount = pagination.pages.length;
+    const fromHash = hasReaderTurnedRef.current ? null : pageIndexFromHash(initialHashRef.current ?? "", pageCount, findTermPage);
+    const pageIndex = fromHash ?? Math.min(firstVisiblePageRef.current, pageCount - 1);
+    stepCountRef.current = isSpread ? Math.ceil(pageCount / 2) : pageCount;
+    dispatchTurn({ type: "jump", to: stepForPage(pageIndex) });
+  }, [pagination, findTermPage, stepForPage, isSpread, dispatchTurn]);
 
   useEffect(() => {
     if (pagination.status !== "ready") return;
     const followHash = () => {
-      const fromHash = pageIndexFromHash(window.location.hash, pagination.pages, findTermPage);
-      if (fromHash !== null) setPageIndex(fromHash);
+      const fromHash = pageIndexFromHash(window.location.hash, pages.length, findTermPage);
+      if (fromHash !== null) dispatchTurn({ type: "jump", to: stepForPage(fromHash) });
     };
     window.addEventListener("hashchange", followHash);
     return () => window.removeEventListener("hashchange", followHash);
-  }, [pagination, findTermPage]);
+  }, [pagination.status, pages.length, findTermPage, stepForPage, dispatchTurn]);
+
+  const firstVisiblePage = isSpread ? turnState.position * 2 : turnState.position;
+  const lastVisiblePage = Math.min(isSpread ? firstVisiblePage + 1 : firstVisiblePage, pages.length - 1);
 
   useEffect(() => {
-    if (view !== "book" || pagination.status !== "ready" || !hasAppliedHashRef.current) return;
-    const isTermHash = /^#term-/.test(window.location.hash);
-    if (isTermHash && !hasReaderTurnedRef.current) return;
-    window.history.replaceState(window.history.state, "", `#page-${pageIndex + 1}`);
-  }, [view, pageIndex, pagination.status, pages, findTermPage]);
+    if (view !== "book" || pagination.status !== "ready" || turnState.turning !== null) return;
+    firstVisiblePageRef.current = firstVisiblePage;
+    const isUntouchedTermLink = /^#term-/.test(window.location.hash) && !hasReaderTurnedRef.current;
+    if (!isUntouchedTermLink) window.history.replaceState(window.history.state, "", `#page-${firstVisiblePage + 1}`);
+  }, [view, pagination.status, firstVisiblePage, turnState.turning]);
+
+  useEffect(() => {
+    if (turnState.turning === null) return;
+    const timer = window.setTimeout(() => dispatchTurn({ type: "finished" }), isReducedMotion ? FADE_MS : TURN_MS);
+    return () => window.clearTimeout(timer);
+  }, [turnState.turning, isReducedMotion, dispatchTurn]);
+
+  useEffect(() => {
+    if (turnState.exit === null) return;
+    const href = turnState.exit === "next" ? nextHref : previousHref;
+    if (href === null) {
+      dispatchTurn({ type: "jump", to: turnState.position });
+      return;
+    }
+    try {
+      window.sessionStorage.setItem(TURN_IN_STORAGE_KEY, turnState.exit === "next" ? "forward" : "back");
+    } catch (error) {
+      console.warn("Could not remember the page-turn direction for the next lesson", error);
+    }
+    router.push(`${href}${turnState.exit === "next" ? "#page-1" : "#page-last"}`);
+  }, [turnState.exit, turnState.position, nextHref, previousHref, router, dispatchTurn]);
+
+  useEffect(() => {
+    if (pagination.status !== "ready") return;
+    let storedDirection: string | null = null;
+    try {
+      storedDirection = window.sessionStorage.getItem(TURN_IN_STORAGE_KEY);
+      window.sessionStorage.removeItem(TURN_IN_STORAGE_KEY);
+    } catch (error) {
+      console.warn("Could not read the page-turn direction", error);
+    }
+    if (storedDirection !== "forward" && storedDirection !== "back") return;
+    const direction = storedDirection;
+    const startTimer = window.setTimeout(() => setEntryDirection(direction), 0);
+    const endTimer = window.setTimeout(() => setEntryDirection(null), isReducedMotion ? FADE_MS : TURN_MS);
+    return () => {
+      window.clearTimeout(startTimer);
+      window.clearTimeout(endTimer);
+    };
+  }, [pagination.status, isReducedMotion]);
+
+  const handleCommand = useCallback((command: BookCommand) => {
+    hasReaderTurnedRef.current = true;
+    if (command === "first") dispatchTurn({ type: "jump", to: 0 });
+    if (command === "last") dispatchTurn({ type: "jump", to: stepCountRef.current - 1 });
+    if (command === "forward" || command === "back") dispatchTurn({ type: "request", direction: command });
+  }, [dispatchTurn]);
+
+  const isBookShown = view === "book" && pagination.status === "ready";
+  useBookInput(bookRef, isBookShown, handleCommand);
 
   const changeView = useCallback(
     (nextView: BookView) => {
@@ -162,9 +251,19 @@ export function Flipbook({ lessonNumber, title, runningHeadRight, children }: Fl
     [storeView],
   );
 
-  const isBookShown = view === "book" && pagination.status === "ready";
-  const visible = visiblePageIndexes(pageIndex, layout.mode, pages.length);
-  const visibleSet = new Set(visible);
+  const roles = pageRoles(turnState, layout.mode, pages.length, isReducedMotion);
+  const isAtVeryStart = turnState.position === 0 && previousHref === null;
+  const isAtVeryEnd = turnState.position >= stepCount - 1 && nextHref === null;
+  const bookClassName = [
+    "book",
+    "lesson-root",
+    `book-${layout.mode}`,
+    `book-size-${layout.pageSize.name}`,
+    turnState.turning !== null && isReducedMotion ? "is-crossfade" : "",
+    entryDirection !== null ? `is-entering-${entryDirection}` : "",
+  ]
+    .filter((name) => name !== "")
+    .join(" ");
 
   return (
     <div className="flipbook" data-state={pagination.status} data-view={view ?? "book"} data-hydrated={isHydrated ? "" : undefined}>
@@ -172,49 +271,80 @@ export function Flipbook({ lessonNumber, title, runningHeadRight, children }: Fl
         {children}
       </div>
       {isBookShown && (
-        <div
-          className="book-stage"
-          style={{ width: layout.bookWidth * layout.scale, height: layout.pageSize.height * layout.scale }}
-        >
-          <section
-            aria-label="Book"
-            className={`book lesson-root book-${layout.mode} book-size-${layout.pageSize.name}`}
-            style={{ width: layout.bookWidth, transform: `scale(${layout.scale})` }}
+        <div className="book-desk-row">
+          <button
+            type="button"
+            className="book-arrow"
+            aria-label="Previous page"
+            disabled={isAtVeryStart}
+            onClick={() => handleCommand("back")}
           >
-            {pages.map((_, index) => {
-              const isVisible = visibleSet.has(index);
-              const side = layout.mode === "spread" && index % 2 === 1 ? "right" : "left";
-              return (
-                <article
-                  key={index}
-                  className={`book-page is-${side}`}
-                  data-index={index}
-                  hidden={!isVisible}
-                  inert={!isVisible}
-                  aria-label={`Page ${index + 1} of ${pages.length}`}
-                >
-                  <p className="book-running-head" aria-hidden="true">
-                    {index % 2 === 0 ? title : runningHeadRight}
-                  </p>
-                  <div
-                    className="book-page-content prose"
-                    ref={(element) => {
-                      pageContentRefs.current[index] = element;
-                    }}
-                  />
-                  <p className="book-folio" aria-hidden="true">
-                    {index + 1} / {pages.length}
-                  </p>
-                </article>
-              );
-            })}
-          </section>
+            ‹
+          </button>
+          <div
+            className="book-stage"
+            style={{ width: layout.bookWidth * layout.scale, height: layout.pageSize.height * layout.scale }}
+          >
+            <section
+              ref={bookRef}
+              aria-label="Book"
+              className={bookClassName}
+              data-turning={turnState.turning !== null ? turnState.turning.direction : undefined}
+              style={{ width: layout.bookWidth, height: layout.pageSize.height, transform: `scale(${layout.scale})` }}
+            >
+              {pages.map((_, index) => {
+                const role = roles.get(index);
+                const isVisible = role !== undefined;
+                const side = isSpread && index % 2 === 1 ? "is-right" : "is-left";
+                const className = [
+                  "book-page",
+                  side,
+                  role ? `slot-${role.slot}` : "",
+                  role?.motion ? `motion-${role.motion}` : "",
+                ]
+                  .filter((name) => name !== "")
+                  .join(" ");
+                return (
+                  <article
+                    key={index}
+                    className={className}
+                    data-index={index}
+                    hidden={!isVisible}
+                    inert={!isVisible || (role?.motion ?? null) !== null}
+                    aria-label={`Page ${index + 1} of ${pages.length}`}
+                  >
+                    <p className="book-running-head" aria-hidden="true">
+                      {index % 2 === 0 ? title : runningHeadRight}
+                    </p>
+                    <div
+                      className="book-page-content prose"
+                      ref={(element) => {
+                        pageContentRefs.current[index] = element;
+                      }}
+                    />
+                    <p className="book-folio" aria-hidden="true">
+                      {index + 1} / {pages.length}
+                    </p>
+                  </article>
+                );
+              })}
+            </section>
+          </div>
+          <button
+            type="button"
+            className="book-arrow"
+            aria-label="Next page"
+            disabled={isAtVeryEnd}
+            onClick={() => handleCommand("forward")}
+          >
+            ›
+          </button>
         </div>
       )}
       <div className="book-bar" data-book-omit>
         {isBookShown && (
           <p className="book-status" aria-live="polite">
-            Lesson {lessonNumber} · {describePosition(visible, pages.length)}
+            Lesson {lessonNumber} · {describePosition(firstVisiblePage, lastVisiblePage, pages.length)}
           </p>
         )}
         {view !== "article" ? (

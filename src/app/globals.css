@@ -1253,8 +1253,9 @@ kbd,
 }
 
 .book {
-  display: flex;
+  position: relative;
   transform-origin: top left;
+  perspective: 2600px;
   filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.35));
 }
 
@@ -1464,4 +1465,184 @@ kbd,
 
 .book-size-compact .book-folio {
   bottom: 12px;
+}
+
+/* ---------- Page slots and the page turn ---------- */
+
+.book-desk-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.book-arrow {
+  flex: none;
+  width: 40px;
+  height: 64px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.book-arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+@media (max-width: 599px) {
+  .book-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 5;
+    width: 30px;
+    height: 48px;
+    transform: translateY(-50%);
+    opacity: 0.85;
+  }
+
+  .book-arrow:first-child {
+    left: 0;
+  }
+
+  .book-arrow:last-child {
+    right: 0;
+  }
+}
+
+.book .book-page {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.book-size-regular .book-page.slot-right {
+  left: 560px;
+}
+
+.book-size-compact .book-page.slot-right {
+  left: 380px;
+}
+
+.book .book-page[class*="motion-"] {
+  z-index: 3;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.motion-leaf-front-forward {
+  transform-origin: left center;
+  animation: leaf-front-forward 600ms ease-in-out forwards;
+}
+
+.motion-leaf-back-forward {
+  transform-origin: right center;
+  animation: leaf-back-forward 600ms ease-in-out forwards;
+}
+
+.motion-leaf-front-back {
+  transform-origin: right center;
+  animation: leaf-front-back 600ms ease-in-out forwards;
+}
+
+.motion-leaf-back-back {
+  transform-origin: left center;
+  animation: leaf-back-back 600ms ease-in-out forwards;
+}
+
+.motion-out {
+  transform-origin: left center;
+  animation: page-out 600ms ease-in forwards;
+}
+
+.motion-in {
+  transform-origin: left center;
+  animation: page-in 600ms ease-out forwards;
+}
+
+.book .book-page.motion-fade-in {
+  animation: page-fade-in 150ms ease-out forwards;
+}
+
+.book.is-entering-forward .book-page:not([hidden]) {
+  transform-origin: left center;
+  animation: page-enter-forward 600ms ease-out;
+}
+
+.book.is-entering-back .book-page:not([hidden]) {
+  transform-origin: right center;
+  animation: page-enter-back 600ms ease-out;
+}
+
+@keyframes leaf-front-forward {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(-180deg); }
+}
+
+@keyframes leaf-back-forward {
+  from { transform: rotateY(180deg); }
+  to { transform: rotateY(0deg); }
+}
+
+@keyframes leaf-front-back {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(180deg); }
+}
+
+@keyframes leaf-back-back {
+  from { transform: rotateY(-180deg); }
+  to { transform: rotateY(0deg); }
+}
+
+@keyframes page-out {
+  from { transform: rotateY(0deg); opacity: 1; }
+  to { transform: rotateY(-100deg); opacity: 0; }
+}
+
+@keyframes page-in {
+  from { transform: rotateY(-100deg); opacity: 0; }
+  to { transform: rotateY(0deg); opacity: 1; }
+}
+
+@keyframes page-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes page-enter-forward {
+  from { transform: rotateY(-28deg); opacity: 0.4; }
+  to { transform: rotateY(0deg); opacity: 1; }
+}
+
+@keyframes page-enter-back {
+  from { transform: rotateY(28deg); opacity: 0.4; }
+  to { transform: rotateY(0deg); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book.is-entering-forward .book-page:not([hidden]),
+  .book.is-entering-back .book-page:not([hidden]) {
+    animation: page-fade-in 150ms ease-out;
+  }
+}
+
+/* On paper nothing scrolls: long code and output lines wrap inside the page instead. */
+.book-page-content .shiki,
+.book-page-content pre {
+  overflow: visible;
+}
+
+.book-page-content .shiki .line,
+.book-page-content pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.book-page-content .breadcrumb ol {
+  list-style: none;
+  padding-left: 0;
 }
