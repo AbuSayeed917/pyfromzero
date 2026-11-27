@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { openBook } from "../support/openBook";
 
 type IndexEntry = { url: string };
 
@@ -8,10 +9,6 @@ async function lessonUrls(page: Page): Promise<string[]> {
   return entries.map((entry) => `/pyfromzero${entry.url}/`);
 }
 
-async function openBook(page: Page, url: string) {
-  await page.goto(url);
-  await expect(page.locator(".flipbook[data-state='ready']")).toHaveCount(1);
-}
 
 async function auditPages(page: Page) {
   return page.evaluate(() => {

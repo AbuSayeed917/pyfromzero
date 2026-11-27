@@ -1,10 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
+import { openBook } from "../support/openBook";
 
-async function openBook(page: Page, url: string) {
-  await page.goto(url);
-  await expect(page.locator(".flipbook[data-state='ready']")).toHaveCount(1);
-  await page.waitForLoadState("networkidle");
-}
 
 const visiblePages = (page: Page) => page.locator(".book .book-page:not([hidden])");
 
