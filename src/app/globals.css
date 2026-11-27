@@ -1646,3 +1646,11 @@ kbd,
   list-style: none;
   padding-left: 0;
 }
+
+.book-bar .bookmark-toggle {
+  margin-top: 0;
+}
+
+.ask-ai-inline a {
+  text-decoration: none;
+}

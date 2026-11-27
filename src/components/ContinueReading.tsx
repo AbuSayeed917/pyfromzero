@@ -15,8 +15,10 @@ export function ContinueReading({ lessons }: ContinueReadingProps) {
 
   const targetId = resolveContinueTarget(memory, lessons.map((lesson) => lesson.id), firstLesson.id);
   const target = lessons.find((lesson) => lesson.id === targetId) ?? firstLesson;
+  const isSamePlace = target.id === memory.lastLessonId && memory.lastPage !== null;
+  const href = isSamePlace ? `${target.href}/#page-${memory.lastPage}` : target.href;
   return (
-    <Link href={target.href} className="button-secondary">
+    <Link href={href} className="button-secondary">
       Continue reading: {target.title}
     </Link>
   );

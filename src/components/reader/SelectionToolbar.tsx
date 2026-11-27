@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { buildAiPrompt, buildAiUrl, type AiPromptInput } from "./askAi";
 
 type LessonInfo = Omit<AiPromptInput, "selection">;
@@ -20,9 +21,11 @@ function readSelectionInside(articleSelector: string): ToolbarState {
   if (!selection || selection.isCollapsed || selection.rangeCount === 0) return null;
   const text = selection.toString().trim();
   if (text === "") return null;
-  const article = document.querySelector(articleSelector);
   const range = selection.getRangeAt(0);
-  if (!article || !article.contains(range.commonAncestorContainer)) return null;
+  const container = range.commonAncestorContainer;
+  const containerElement = container instanceof Element ? container : container.parentElement;
+  // Both the plain lesson and the book carry the selector, so ask where the selection is, not which comes first.
+  if (!containerElement?.closest(articleSelector)) return null;
   const rect = range.getBoundingClientRect();
   return {
     text,
@@ -79,7 +82,8 @@ export function SelectionToolbar({ lesson, articleSelector, onAddNote }: Selecti
   const prompt = buildAiPrompt({ ...lesson, selection: toolbar.text });
   const keepSelection = (event: React.MouseEvent) => event.preventDefault();
 
-  return (
+  // Rendered at the end of <body>: in book view the lesson source is hidden, and a hidden parent would hide the toolbar too.
+  return createPortal(
     <div
       ref={toolbarRef}
       role="toolbar"
@@ -113,6 +117,7 @@ export function SelectionToolbar({ lesson, articleSelector, onAddNote }: Selecti
       <button type="button" onClick={() => void copySelection()}>
         {copyStatus === "copied" ? "Copied" : copyStatus === "failed" ? "Copy failed" : "Copy"}
       </button>
-    </div>
+    </div>,
+    document.body,
   );
 }

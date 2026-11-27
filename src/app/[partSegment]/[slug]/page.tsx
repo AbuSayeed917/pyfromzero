@@ -13,6 +13,7 @@ import { LessonPager, lessonHref } from "@/components/lesson/LessonPager";
 import { RecordVisit } from "@/components/RecordVisit";
 import { Flipbook } from "@/book/Flipbook";
 import { AskAboutLesson } from "@/components/reader/AskAboutLesson";
+import { AskAiLinks } from "@/components/reader/AskAiLinks";
 import { BookmarkToggle } from "@/components/reader/BookmarkToggle";
 import { EditableBlock } from "@/components/reader/EditableBlock";
 import { LessonEditProvider } from "@/components/reader/LessonEditContext";
@@ -102,6 +103,14 @@ export default async function LessonPage({ params }: LessonPageProps) {
 
   return (
     <Flipbook
+      lessonId={lesson.id}
+      isRecordingReading={!lesson.isFixture}
+      barTools={
+        <>
+          {!lesson.isFixture && <BookmarkToggle lessonId={lesson.id} />}
+          <AskAiLinks lesson={aiLessonInfo} />
+        </>
+      }
       lessonNumber={lesson.number}
       title={lesson.title}
       runningHeadRight={`Part ${part.number} · ${section.title}`}

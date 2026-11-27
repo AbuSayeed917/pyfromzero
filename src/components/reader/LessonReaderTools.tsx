@@ -22,7 +22,7 @@ export function LessonReaderTools({ lessonId, lesson }: LessonReaderToolsProps) 
     <>
       <SelectionToolbar
         lesson={lesson}
-        articleSelector="article.lesson"
+        articleSelector=".lesson-root"
         onAddNote={isStorageAvailable ? setPendingQuote : undefined}
       />
       <NoteComposer

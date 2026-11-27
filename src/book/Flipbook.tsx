@@ -1,6 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { EDITING_FINISHED_EVENT, START_EDITING_EVENT } from "@/components/reader/LessonEditContext";
+import { useReadingMemory } from "@/reading/useReadingMemory";
 import {
   useCallback,
   useEffect,
@@ -22,6 +24,9 @@ import { useIsHydrated, useViewPreference } from "./useViewPreference";
 import type { BookView } from "./viewPreference";
 
 type FlipbookProps = {
+  lessonId: string;
+  isRecordingReading: boolean;
+  barTools: ReactNode;
   lessonNumber: number;
   title: string;
   runningHeadRight: string;
@@ -29,6 +34,8 @@ type FlipbookProps = {
   nextHref: string | null;
   children: ReactNode;
 };
+
+type BlockAnchor = { blockId: number; unit: number };
 
 type PaginationState = { status: "pending" } | { status: "error" } | { status: "ready"; pages: BookPage[] };
 
@@ -76,9 +83,43 @@ function useIsReducedMotion(): boolean {
   );
 }
 
-export function Flipbook({ lessonNumber, title, runningHeadRight, previousHref, nextHref, children }: FlipbookProps) {
+function findPageForAnchor(pages: readonly BookPage[], anchor: BlockAnchor): number | null {
+  const index = pages.findIndex((page) =>
+    page.slices.some(
+      (slice) => slice.blockId === anchor.blockId && (slice.from === null || (anchor.unit >= slice.from && anchor.unit < (slice.to ?? 0))),
+    ),
+  );
+  return index === -1 ? null : index;
+}
+
+function highlightNoteLines(note: HTMLElement, isHighlighted: boolean): void {
+  const [from, to] = (note.dataset.noteRange ?? "0-0").split("-").map(Number);
+  const figure = note.closest(".code-with-notes");
+  figure?.querySelectorAll<HTMLElement>("[data-line]").forEach((line) => {
+    const lineNumber = Number(line.dataset.line);
+    line.classList.toggle("is-highlighted", isHighlighted && lineNumber >= from && lineNumber <= to);
+  });
+  note.querySelector(".note-label")?.classList.toggle("is-highlighted", isHighlighted);
+}
+
+export function Flipbook({
+  lessonId,
+  isRecordingReading,
+  barTools,
+  lessonNumber,
+  title,
+  runningHeadRight,
+  previousHref,
+  nextHref,
+  children,
+}: FlipbookProps) {
   const router = useRouter();
-  const { view, changeView: storeView } = useViewPreference();
+  const { view: preferredView, changeView: storeView } = useViewPreference();
+  const [isEditingOverride, setIsEditingOverride] = useState(false);
+  const view: BookView | null = isEditingOverride ? "article" : preferredView;
+  const { recordPage } = useReadingMemory();
+  const anchorRef = useRef<BlockAnchor | null>(null);
+  const hashPageSizeRef = useRef<string | null>(null);
   const isHydrated = useIsHydrated();
   const isReducedMotion = useIsReducedMotion();
   const layout = useBookLayout();
@@ -167,11 +208,17 @@ export function Flipbook({ lessonNumber, title, runningHeadRight, previousHref, 
   useLayoutEffect(() => {
     if (pagination.status !== "ready") return;
     const pageCount = pagination.pages.length;
-    const fromHash = hasReaderTurnedRef.current ? null : pageIndexFromHash(initialHashRef.current ?? "", pageCount, findTermPage);
-    const pageIndex = fromHash ?? Math.min(firstVisiblePageRef.current, pageCount - 1);
+    // The address only describes pages of the size it was written for; after a resize to another page size,
+    // the block the reader was looking at decides where they land.
+    if (hashPageSizeRef.current === null) hashPageSizeRef.current = layout.pageSize.name;
+    const isSamePageSize = hashPageSizeRef.current === layout.pageSize.name;
+    const canUseHash = !hasReaderTurnedRef.current && isSamePageSize;
+    const fromHash = canUseHash ? pageIndexFromHash(initialHashRef.current ?? "", pageCount, findTermPage) : null;
+    const fromAnchor = anchorRef.current !== null ? findPageForAnchor(pagination.pages, anchorRef.current) : null;
+    const pageIndex = fromHash ?? fromAnchor ?? Math.min(firstVisiblePageRef.current, pageCount - 1);
     stepCountRef.current = isSpread ? Math.ceil(pageCount / 2) : pageCount;
     dispatchTurn({ type: "jump", to: stepForPage(pageIndex) });
-  }, [pagination, findTermPage, stepForPage, isSpread, dispatchTurn]);
+  }, [pagination, findTermPage, stepForPage, isSpread, dispatchTurn, layout.pageSize.name]);
 
   useEffect(() => {
     if (pagination.status !== "ready") return;
@@ -189,9 +236,12 @@ export function Flipbook({ lessonNumber, title, runningHeadRight, previousHref, 
   useEffect(() => {
     if (view !== "book" || pagination.status !== "ready" || turnState.turning !== null) return;
     firstVisiblePageRef.current = firstVisiblePage;
+    const firstSlice = pages[firstVisiblePage]?.slices[0];
+    if (firstSlice) anchorRef.current = { blockId: firstSlice.blockId, unit: firstSlice.from ?? 0 };
+    if (isRecordingReading) recordPage(lessonId, firstVisiblePage + 1);
     const isUntouchedTermLink = /^#term-/.test(window.location.hash) && !hasReaderTurnedRef.current;
     if (!isUntouchedTermLink) window.history.replaceState(window.history.state, "", `#page-${firstVisiblePage + 1}`);
-  }, [view, pagination.status, firstVisiblePage, turnState.turning]);
+  }, [view, pagination.status, firstVisiblePage, turnState.turning, pages, isRecordingReading, lessonId, recordPage]);
 
   useEffect(() => {
     if (turnState.turning === null) return;
@@ -243,9 +293,47 @@ export function Flipbook({ lessonNumber, title, runningHeadRight, previousHref, 
   const isBookShown = view === "book" && pagination.status === "ready";
   useBookInput(bookRef, isBookShown, handleCommand);
 
+  useEffect(() => {
+    if (!isBookShown) return;
+    const book = bookRef.current;
+    if (!book) return;
+    // Pages are copies without React handlers, so note highlighting is handled once, here, for every page.
+    const handleEnter = (event: Event) => {
+      const note = (event.target as Element | null)?.closest<HTMLElement>("[data-note-range]");
+      if (note) highlightNoteLines(note, true);
+    };
+    const handleLeave = (event: Event) => {
+      const note = (event.target as Element | null)?.closest<HTMLElement>("[data-note-range]");
+      if (note) highlightNoteLines(note, false);
+    };
+    book.addEventListener("mouseover", handleEnter);
+    book.addEventListener("focusin", handleEnter);
+    book.addEventListener("mouseout", handleLeave);
+    book.addEventListener("focusout", handleLeave);
+    return () => {
+      book.removeEventListener("mouseover", handleEnter);
+      book.removeEventListener("focusin", handleEnter);
+      book.removeEventListener("mouseout", handleLeave);
+      book.removeEventListener("focusout", handleLeave);
+    };
+  }, [isBookShown]);
+
+  useEffect(() => {
+    const returnToBook = () => setIsEditingOverride(false);
+    window.addEventListener(EDITING_FINISHED_EVENT, returnToBook);
+    return () => window.removeEventListener(EDITING_FINISHED_EVENT, returnToBook);
+  }, []);
+
+  const startEditing = useCallback(() => {
+    setIsEditingOverride(true);
+    // The editing view must be on screen before the editor reads it, so ask on the next frame.
+    window.requestAnimationFrame(() => window.dispatchEvent(new Event(START_EDITING_EVENT)));
+  }, []);
+
   const changeView = useCallback(
     (nextView: BookView) => {
       if (nextView === "book") setPagination({ status: "pending" });
+      setIsEditingOverride(false);
       storeView(nextView);
     },
     [storeView],
@@ -346,6 +434,12 @@ export function Flipbook({ lessonNumber, title, runningHeadRight, previousHref, 
           <p className="book-status" aria-live="polite">
             Lesson {lessonNumber} · {describePosition(firstVisiblePage, lastVisiblePage, pages.length)}
           </p>
+        )}
+        {isBookShown && barTools}
+        {isBookShown && (
+          <button type="button" className="header-button" onClick={startEditing}>
+            Edit this lesson
+          </button>
         )}
         {view !== "article" ? (
           <button type="button" className="header-button" onClick={() => changeView("article")}>

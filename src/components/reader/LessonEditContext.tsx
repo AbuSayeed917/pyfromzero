@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { resetLessonEdits, saveEdit, type LessonEdits } from "@/library/library";
 import { sanitizeHtml } from "@/library/sanitize";
 import { useLibrary } from "@/library/useLibrary";
@@ -15,6 +15,10 @@ type LessonEditState = {
 const NO_EDITS: LessonEdits = {};
 
 const LessonEditContext = createContext<LessonEditState | null>(null);
+
+// The book view asks for editing and waits to hear it has finished, so it can return to the pages.
+export const START_EDITING_EVENT = "pyfromzero:start-editing";
+export const EDITING_FINISHED_EVENT = "pyfromzero:editing-finished";
 
 export function useLessonEdit(): LessonEditState | null {
   return useContext(LessonEditContext);
@@ -50,12 +54,19 @@ export function LessonEditProvider({ lessonId, articleSelector, children }: Less
     setIsEditing(false);
     // Remounting the blocks discards the DOM the browser changed during editing, so React's tree stays consistent.
     setVersion((value) => value + 1);
+    window.dispatchEvent(new Event(EDITING_FINISHED_EVENT));
   }, [articleSelector, baseline, lessonId, update]);
 
   const cancelEditing = useCallback(() => {
     setIsEditing(false);
     setVersion((value) => value + 1);
+    window.dispatchEvent(new Event(EDITING_FINISHED_EVENT));
   }, []);
+
+  useEffect(() => {
+    window.addEventListener(START_EDITING_EVENT, startEditing);
+    return () => window.removeEventListener(START_EDITING_EVENT, startEditing);
+  }, [startEditing]);
 
   const resetLesson = useCallback(() => {
     update((existing) => resetLessonEdits(existing, lessonId));

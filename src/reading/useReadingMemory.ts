@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
-import { emptyReadingMemory, parseReadingMemory, READING_STORAGE_KEY, recordVisit, type ReadingMemory } from "./readingMemory";
+import { emptyReadingMemory, parseReadingMemory, READING_STORAGE_KEY, recordPage, recordVisit, type ReadingMemory } from "./readingMemory";
 
 const SERVER_SNAPSHOT = emptyReadingMemory();
 const listeners = new Set<() => void>();
@@ -57,5 +57,9 @@ function readLatest(): ReadingMemory {
 export function useReadingMemory() {
   const memory = useSyncExternalStore(subscribe, readFromStorage, () => SERVER_SNAPSHOT);
   const recordLessonVisit = useCallback((lessonId: string) => writeToStorage(recordVisit(readLatest(), lessonId)), []);
-  return { memory, isStorageAvailable: isStorageUsable, recordVisit: recordLessonVisit };
+  const recordLessonPage = useCallback(
+    (lessonId: string, page: number) => writeToStorage(recordPage(readLatest(), lessonId, page)),
+    [],
+  );
+  return { memory, isStorageAvailable: isStorageUsable, recordVisit: recordLessonVisit, recordPage: recordLessonPage };
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useIsHydrated } from "@/book/useViewPreference";
 
 type NoteComposerProps = {
   quote: string | null;
@@ -23,8 +25,11 @@ export function NoteComposer({ quote, onSave, onClose }: NoteComposerProps) {
   }, [quote]);
 
   const isSaveDisabled = text.trim() === "";
+  const isHydrated = useIsHydrated();
+  if (!isHydrated) return null;
 
-  return (
+  // Rendered at the end of <body> so the dialog can open while the lesson source is hidden behind the book.
+  return createPortal(
     <dialog ref={dialogRef} aria-labelledby="note-composer-title" className="contents-dialog note-composer" onClose={onClose}>
       <h2 id="note-composer-title">Add a note</h2>
       {quote !== null && <blockquote className="note-quote">{quote}</blockquote>}
@@ -54,6 +59,7 @@ export function NoteComposer({ quote, onSave, onClose }: NoteComposerProps) {
           </button>
         </div>
       </form>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }
