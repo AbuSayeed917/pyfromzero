@@ -1095,3 +1095,135 @@ main:focus {
   display: grid;
   gap: 0.35rem;
 }
+
+/* ---------- Book look: desk and paper ---------- */
+
+:root {
+  --color-desk: #16171a;
+  --color-paper: #1c1b19;
+  --color-paper-edge: #2a2825;
+  --color-ink: #e8e4da;
+  --color-ink-muted: #a9a397;
+  --color-spine-shadow: rgba(0, 0, 0, 0.55);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --color-desk: #e6e4df;
+    --color-paper: #fbf8f1;
+    --color-paper-edge: #e9e3d6;
+    --color-ink: #1f1d1a;
+    --color-ink-muted: #615b50;
+    --color-spine-shadow: rgba(60, 45, 20, 0.22);
+  }
+}
+
+code,
+pre,
+kbd,
+.shiki {
+  font-family: var(--font-code), ui-monospace, Menlo, monospace;
+}
+
+.desk {
+  display: block;
+  min-height: calc(100vh - 3.2rem);
+  background: var(--color-desk);
+  padding: 1.5rem 0.75rem 3rem;
+}
+
+.paper-sheet,
+.lesson {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-book), Georgia, serif;
+  border-radius: 3px;
+  box-shadow:
+    0 1px 0 var(--color-paper-edge),
+    0 2px 0 var(--color-paper-edge),
+    0 18px 40px rgba(0, 0, 0, 0.28);
+}
+
+.paper-sheet {
+  max-width: 46rem;
+}
+
+.lesson {
+  max-width: 64rem;
+  padding: 2rem 1.25rem 3rem;
+}
+
+@media (min-width: 640px) {
+  .lesson {
+    padding: 2.5rem 3rem 3.5rem;
+  }
+}
+
+/* ---------- Cover ---------- */
+
+.home {
+  display: grid;
+  gap: 2rem;
+}
+
+.book-cover {
+  position: relative;
+  width: min(100%, 26rem);
+  aspect-ratio: 560 / 792;
+  margin: 0 auto;
+  display: flex;
+  border-radius: 4px 10px 10px 4px;
+  background: linear-gradient(135deg, #2f4f6b 0%, #1d3347 60%, #142533 100%);
+  color: #f5efe0;
+  box-shadow:
+    6px 6px 0 -1px #d9d2c2,
+    6px 6px 0 0 #b8b0a0,
+    0 30px 60px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.book-cover-spine {
+  width: 1.4rem;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.08) 60%, rgba(0, 0, 0, 0.2));
+}
+
+.book-cover-face {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2rem 1.75rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: var(--font-book), Georgia, serif;
+}
+
+.book-cover-kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.book-cover h1 {
+  font-family: var(--font-code), monospace;
+  font-size: clamp(2rem, 8vw, 2.8rem);
+  margin: 0.5rem 0;
+  color: #f5efe0;
+}
+
+.book-cover-subtitle {
+  font-size: 1.15rem;
+  line-height: 1.4;
+  margin-bottom: 1.5rem;
+}
+
+.book-cover .button-primary {
+  background: #f5efe0;
+  color: #1d3347;
+}
+
+.book-cover .button-secondary {
+  background: transparent;
+  color: #f5efe0;
+  border-color: rgba(245, 239, 224, 0.5);
+}

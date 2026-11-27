@@ -27,7 +27,9 @@ test("Next walks through every lesson and stops at the last", async ({ page }) =
 test("the sidebar marks the current lesson", async ({ page }) => {
   await page.goto("/pyfromzero/part-1/quotes-in-strings");
 
-  const current = page.getByRole("complementary", { name: "Contents" }).locator('[aria-current="page"]');
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Contents" }).click();
+  const current = page.getByRole("dialog", { name: "Contents" }).locator('[aria-current="page"]');
 
   await expect(current).toHaveText(/Single, double and triple quotes/);
 });

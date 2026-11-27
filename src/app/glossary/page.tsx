@@ -30,7 +30,7 @@ export default function GlossaryPage() {
   const publishedBook = { ...book, lessons: book.lessons.filter((lesson) => !lesson.isFixture) };
   const groups = groupByLetter(buildGlossary(publishedBook));
   return (
-    <div className="page">
+    <div className="page paper-sheet">
       <h1>Glossary</h1>
       <p className="page-lead">Every term defined in the book, A–Z. Each links to the lesson that introduces it.</p>
       <nav aria-label="Jump to letter" className="letter-bar">

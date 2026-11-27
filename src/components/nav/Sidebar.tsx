@@ -1,40 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef } from "react";
 import type { NavPart } from "@/content/navTree";
 import { ContentsTree } from "./ContentsTree";
 
 type SidebarProps = { tree: readonly NavPart[] };
 
-export function DesktopSidebar({ tree }: SidebarProps) {
-  const [isCollapsed, setIsCollapsed] = useState(false);
-  if (isCollapsed) {
-    return (
-      <div className="sidebar-collapsed">
-        <button type="button" className="sidebar-toggle" onClick={() => setIsCollapsed(false)}>
-          Show contents
-        </button>
-      </div>
-    );
-  }
-  return (
-    <aside aria-label="Contents" className="desktop-sidebar">
-      <button type="button" className="sidebar-toggle" onClick={() => setIsCollapsed(true)}>
-        Hide contents
-      </button>
-      <ContentsTree tree={tree} />
-    </aside>
-  );
-}
-
-export function MobileContentsButton({ tree }: SidebarProps) {
+export function ContentsDrawer({ tree }: SidebarProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const openDialog = useCallback(() => dialogRef.current?.showModal(), []);
   const closeDialog = useCallback(() => dialogRef.current?.close(), []);
   return (
     <>
-      <button type="button" className="header-button mobile-only" onClick={openDialog}>
+      <button type="button" className="header-button" onClick={openDialog}>
         Contents
       </button>
       <dialog ref={dialogRef} aria-labelledby="mobile-contents-title" className="contents-dialog">

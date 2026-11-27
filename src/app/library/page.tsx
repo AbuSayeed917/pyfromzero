@@ -12,7 +12,7 @@ export default function LibraryPage() {
     ]),
   );
   return (
-    <div className="page">
+    <div className="page paper-sheet">
       <h1>My library</h1>
       <p className="page-lead">Your bookmarks, notes and edited lessons. They are stored only in this browser.</p>
       <LibraryView lessons={lessons} />

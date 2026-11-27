@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test("home page starts the book at Part 0", async ({ page }) => {
   await page.goto("/pyfromzero/");
 
-  await page.getByRole("link", { name: "Start reading" }).click();
+  await page.getByRole("link", { name: "Open the book" }).click();
 
   await expect(page).toHaveURL(/\/part-0\/what-is-a-program\/?$/);
 });

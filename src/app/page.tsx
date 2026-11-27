@@ -18,9 +18,25 @@ export default function HomePage() {
   }));
   const firstLesson = lessons[0];
   return (
-    <div className="page home">
-      <h1>pyfromzero</h1>
-      <p className="home-tagline">A free book that teaches you to read and understand any Python code.</p>
+    <div className="home">
+      <figure className="book-cover" aria-label="Book cover">
+        <div className="book-cover-spine" aria-hidden="true" />
+        <div className="book-cover-face">
+          <p className="book-cover-kicker">A free book</p>
+          <h1 id="cover-title">pyfromzero</h1>
+          <p className="book-cover-subtitle">Read and understand any Python code</p>
+          <div className="home-actions">
+            {firstLesson && (
+              <Link href={firstLesson.href} className="button-primary">
+                Open the book
+              </Link>
+            )}
+            <ContinueReading lessons={lessons} />
+          </div>
+        </div>
+        <figcaption className="visually-hidden">Book cover</figcaption>
+      </figure>
+      <div className="page paper-sheet">
       <p>
         No exercises, no sign-up. You read. Each Part of the book follows one idea, starting with{" "}
         <code>print</code>, through every setting a programmer meets: short scripts, functions, classes, data
@@ -28,16 +44,8 @@ export default function HomePage() {
         language programmers use, so you finish able to read code <em>and</em> talk about it.
       </p>
       <p>
-        <strong>Who it is for:</strong> anyone. No programming experience is needed.
+        <strong>Who it is for:</strong> anyone. No programming experience is needed. Turn pages with ← → like a real book.
       </p>
-      <div className="home-actions">
-        {firstLesson && (
-          <Link href={firstLesson.href} className="button-primary">
-            Start reading
-          </Link>
-        )}
-        <ContinueReading lessons={lessons} />
-      </div>
       <h2>How every lesson works</h2>
       <ol className="home-blocks">
         {LESSON_BLOCKS.map((block) => (
@@ -55,6 +63,7 @@ export default function HomePage() {
           . Code under the MIT licence; book text under CC BY-SA 4.0.
         </p>
       </footer>
+      </div>
     </div>
   );
 }
