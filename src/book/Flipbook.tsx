@@ -49,11 +49,14 @@ const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 async function loadBookFonts(measurer: HTMLElement): Promise<void> {
   const bookFamily = getComputedStyle(measurer).fontFamily;
   const codeFamily = getComputedStyle(document.documentElement).getPropertyValue("--font-code").trim();
-  const loads = [bookFamily, codeFamily]
+  const fonts = [bookFamily, codeFamily]
     .filter((family) => family !== "")
-    .flatMap((family) => [`400 14px ${family}`, `700 14px ${family}`, `italic 400 14px ${family}`])
-    .map((font) => document.fonts.load(font));
-  await Promise.all(loads);
+    .flatMap((family) => [`400 14px ${family}`, `700 14px ${family}`, `italic 400 14px ${family}`]);
+  // A font that fails to download is not fatal: the pages are then measured and drawn in the same fallback font.
+  const results = await Promise.allSettled(fonts.map((font) => document.fonts.load(font)));
+  results
+    .filter((result): result is PromiseRejectedResult => result.status === "rejected")
+    .forEach((result) => console.warn("A book font could not be loaded; using the fallback font", result.reason));
   await document.fonts.ready;
 }
 

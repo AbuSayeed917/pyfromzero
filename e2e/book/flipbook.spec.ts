@@ -134,3 +134,12 @@ test("nothing scrolls sideways inside a page", async ({ page }) => {
 
   expect(scrollers).toBe(0);
 });
+
+test("the book still opens when the book fonts fail to download", async ({ page }) => {
+  await page.route("**/*.woff2", (route) => route.abort());
+  await page.setViewportSize({ width: 1400, height: 900 });
+
+  await openBook(page, "/pyfromzero/part-1/quotes-in-strings/");
+
+  await expect(page.locator(".book .book-page:not([hidden])")).toHaveCount(2);
+});
