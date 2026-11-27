@@ -46,6 +46,17 @@ export async function generateMetadata({ params }: LessonPageProps): Promise<Met
   };
 }
 
+function neighbourLesson(book: Book, lesson: Lesson) {
+  const neighbourSection = book.parts
+    .find((candidate) => candidate.number === lesson.part)
+    ?.sections.find((candidate) => candidate.id === lesson.sectionId);
+  return {
+    href: lessonHref(lesson),
+    title: lesson.title,
+    runningHeadRight: `Part ${lesson.part} · ${neighbourSection?.title ?? ""}`,
+  };
+}
+
 function findNeighbours(book: Book, lesson: Lesson) {
   if (lesson.isFixture) return { previous: null, next: null };
   return getLessonNeighbours({ ...book, lessons: getPublishedLessons(book) }, lesson.id);
@@ -114,8 +125,8 @@ export default async function LessonPage({ params }: LessonPageProps) {
       lessonNumber={lesson.number}
       title={lesson.title}
       runningHeadRight={`Part ${part.number} · ${section.title}`}
-      previousHref={previous ? lessonHref(previous) : null}
-      nextHref={next ? lessonHref(next) : null}
+      previous={previous ? neighbourLesson(book, previous) : null}
+      next={next ? neighbourLesson(book, next) : null}
     >
     <article className="lesson lesson-root" data-flow-container>
       <LessonEditProvider lessonId={lesson.id} articleSelector="article.lesson">

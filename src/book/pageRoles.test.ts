@@ -47,9 +47,28 @@ describe("pageRoles", () => {
     expect(Object.fromEntries(roles)).toEqual({ 2: { slot: "left", motion: "fade-in" }, 3: { slot: "right", motion: "fade-in" } });
   });
 
-  it("leaves out pages beyond the end of the lesson", () => {
+  it("shows a blank right page when a lesson ends on a left page, like a printed book", () => {
     const roles = pageRoles(initialTurnState(2), "spread", 5, false);
 
-    expect(Object.fromEntries(roles)).toEqual({ 4: { slot: "left", motion: null } });
+    expect(Object.fromEntries(roles)).toEqual({ 4: { slot: "left", motion: null }, 5: { slot: "right", motion: null } });
+  });
+});
+
+describe("turning into a neighbouring lesson", () => {
+  it("keeps the pages beyond the last page, so the next lesson can show through", () => {
+    const roles = pageRoles(turning("forward", 2, 3), "spread", 6, false);
+
+    expect(Object.fromEntries(roles)).toEqual({
+      4: { slot: "left", motion: null },
+      5: { slot: "right", motion: "leaf-front-forward" },
+      6: { slot: "left", motion: "leaf-back-forward" },
+      7: { slot: "right", motion: null },
+    });
+  });
+
+  it("keeps pages before the first page when turning back into the previous lesson", () => {
+    const roles = pageRoles(turning("back", 0, -1), "single", 3, false);
+
+    expect(Object.fromEntries(roles)).toEqual({ 0: { slot: "single", motion: null }, [-1]: { slot: "single", motion: "in" } });
   });
 });

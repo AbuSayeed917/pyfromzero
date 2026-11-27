@@ -17,7 +17,8 @@ import {
 import { collectFlowBlocks, measureBlocks, renderSlice, type FlowBlock } from "./flowBlocks";
 import { pageRoles } from "./pageRoles";
 import { paginate, type BookPage } from "./paginate";
-import { initialTurnState, reduceTurn, type TurnAction, type TurnState } from "./turns";
+import { initialTurnState, reduceTurn, type TurnAction, type TurnBounds, type TurnState } from "./turns";
+import { loadNeighbourPages, type NeighbourLesson, type NeighbourPages } from "./neighbourPages";
 import { useBookInput, type BookCommand } from "./useBookInput";
 import { useBookLayout } from "./useBookLayout";
 import { useIsHydrated, useViewPreference } from "./useViewPreference";
@@ -30,10 +31,41 @@ type FlipbookProps = {
   lessonNumber: number;
   title: string;
   runningHeadRight: string;
-  previousHref: string | null;
-  nextHref: string | null;
+  previous: NeighbourLesson | null;
+  next: NeighbourLesson | null;
   children: ReactNode;
 };
+
+type NeighbourState =
+  | { status: "idle" }
+  | { status: "ready"; key: string; next: NeighbourPages | null; previous: NeighbourPages | null };
+
+type VirtualPage = { neighbour: "next" | "previous" | "blank"; neighbourIndex: number; pageCount: number; title: string; runningHeadRight: string };
+
+// Resolves a page index outside this lesson (used during a turn, and for the blank right page of an odd
+// last spread) to the neighbouring lesson's page it stands for.
+function resolveVirtualPage(
+  index: number,
+  pageCount: number,
+  mode: "spread" | "single",
+  next: NeighbourLesson | null,
+  previous: NeighbourLesson | null,
+  loaded: { next: NeighbourPages | null; previous: NeighbourPages | null },
+): VirtualPage {
+  const blank: VirtualPage = { neighbour: "blank", neighbourIndex: 0, pageCount, title: "", runningHeadRight: "" };
+  if (index >= pageCount) {
+    const firstNextIndex = mode === "spread" ? pageCount + (pageCount % 2) : pageCount;
+    const offset = index - firstNextIndex;
+    if (offset < 0 || !next || !loaded.next) return blank;
+    return { neighbour: "next", neighbourIndex: offset, pageCount: loaded.next.pageCount, title: next.title, runningHeadRight: next.runningHeadRight };
+  }
+  if (!previous || !loaded.previous) return blank;
+  const previousCount = loaded.previous.pageCount;
+  const lastSpreadLeft = (Math.ceil(previousCount / 2) - 1) * 2;
+  const neighbourIndex = mode === "spread" ? lastSpreadLeft + (index + 2) : previousCount + index;
+  if (neighbourIndex >= previousCount) return { ...blank, pageCount: previousCount };
+  return { neighbour: "previous", neighbourIndex, pageCount: previousCount, title: previous.title, runningHeadRight: previous.runningHeadRight };
+}
 
 type BlockAnchor = { blockId: number; unit: number };
 
@@ -42,7 +74,6 @@ type PaginationState = { status: "pending" } | { status: "error" } | { status: "
 const REPAGINATE_DELAY_MS = 150;
 const TURN_MS = 600;
 const FADE_MS = 150;
-const TURN_IN_STORAGE_KEY = "pyfromzero.turnIn";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 // Browsers only download a font once text needs it, so measuring before that would use the fallback font's sizes.
@@ -112,8 +143,8 @@ export function Flipbook({
   lessonNumber,
   title,
   runningHeadRight,
-  previousHref,
-  nextHref,
+  previous,
+  next,
   children,
 }: FlipbookProps) {
   const router = useRouter();
@@ -128,7 +159,7 @@ export function Flipbook({
   const layout = useBookLayout();
   const contentHeight = layout.pageSize.contentHeight;
   const [pagination, setPagination] = useState<PaginationState>({ status: "pending" });
-  const [entryDirection, setEntryDirection] = useState<"forward" | "back" | null>(null);
+  const [neighbours, setNeighbours] = useState<NeighbourState>({ status: "idle" });
   const sourceRef = useRef<HTMLDivElement>(null);
   const measurerRef = useRef<HTMLDivElement>(null);
   const bookRef = useRef<HTMLElement>(null);
@@ -146,11 +177,16 @@ export function Flipbook({
     stepCountRef.current = stepCount;
   }, [stepCount]);
   // Each action carries the step count it was sent with, so the reducer never reads a ref during render.
+  const hasNext = next !== null;
+  const hasPrevious = previous !== null;
   const [turnState, dispatchCounted] = useReducer(
-    (state: TurnState, action: TurnAction & { stepCount: number }) => reduceTurn(state, action, action.stepCount),
+    (state: TurnState, action: TurnAction & { bounds: TurnBounds }) => reduceTurn(state, action, action.bounds),
     initialTurnState(0),
   );
-  const dispatchTurn = useCallback((action: TurnAction) => dispatchCounted({ ...action, stepCount: stepCountRef.current }), []);
+  const dispatchTurn = useCallback(
+    (action: TurnAction) => dispatchCounted({ ...action, bounds: { stepCount: stepCountRef.current, hasNext, hasPrevious } }),
+    [hasNext, hasPrevious],
+  );
   const stepForPage = useCallback((pageIndex: number) => (isSpread ? Math.floor(pageIndex / 2) : pageIndex), [isSpread]);
 
   const repaginate = useCallback(async () => {
@@ -254,37 +290,33 @@ export function Flipbook({
 
   useEffect(() => {
     if (turnState.exit === null) return;
-    const href = turnState.exit === "next" ? nextHref : previousHref;
-    if (href === null) {
-      dispatchTurn({ type: "jump", to: turnState.position });
-      return;
-    }
-    try {
-      window.sessionStorage.setItem(TURN_IN_STORAGE_KEY, turnState.exit === "next" ? "forward" : "back");
-    } catch (error) {
-      console.warn("Could not remember the page-turn direction for the next lesson", error);
-    }
-    router.push(`${href}${turnState.exit === "next" ? "#page-1" : "#page-last"}`);
-  }, [turnState.exit, turnState.position, nextHref, previousHref, router, dispatchTurn]);
+    const neighbour = turnState.exit === "next" ? next : previous;
+    if (neighbour === null) return;
+    // The leaf has already landed on the neighbouring lesson's pages, so opening that lesson shows the same spread.
+    router.push(`${neighbour.href}${turnState.exit === "next" ? "#page-1" : "#page-last"}`);
+  }, [turnState.exit, next, previous, router]);
 
   useEffect(() => {
-    if (pagination.status !== "ready") return;
-    let storedDirection: string | null = null;
-    try {
-      storedDirection = window.sessionStorage.getItem(TURN_IN_STORAGE_KEY);
-      window.sessionStorage.removeItem(TURN_IN_STORAGE_KEY);
-    } catch (error) {
-      console.warn("Could not read the page-turn direction", error);
-    }
-    if (storedDirection !== "forward" && storedDirection !== "back") return;
-    const direction = storedDirection;
-    const startTimer = window.setTimeout(() => setEntryDirection(direction), 0);
-    const endTimer = window.setTimeout(() => setEntryDirection(null), isReducedMotion ? FADE_MS : TURN_MS);
-    return () => {
-      window.clearTimeout(startTimer);
-      window.clearTimeout(endTimer);
+    const measurer = measurerRef.current;
+    if (pagination.status !== "ready" || view !== "book" || !measurer) return;
+    const key = `${layout.mode}|${contentHeight}`;
+    let isCancelled = false;
+    const load = async (neighbour: NeighbourLesson | null, wanted: "first" | "last"): Promise<NeighbourPages | null> => {
+      if (neighbour === null) return null;
+      try {
+        return await loadNeighbourPages(neighbour.href, measurer, contentHeight, wanted, layout.mode);
+      } catch (error) {
+        console.warn(`Could not prepare ${neighbour.href} for page turning; its pages will turn as blank paper`, error);
+        return null;
+      }
     };
-  }, [pagination.status, isReducedMotion]);
+    void Promise.all([load(next, "first"), load(previous, "last")]).then(([nextPages, previousPages]) => {
+      if (!isCancelled) setNeighbours({ status: "ready", key, next: nextPages, previous: previousPages });
+    });
+    return () => {
+      isCancelled = true;
+    };
+  }, [pagination.status, view, layout.mode, contentHeight, next, previous]);
 
   const handleCommand = useCallback((command: BookCommand) => {
     hasReaderTurnedRef.current = true;
@@ -343,21 +375,32 @@ export function Flipbook({
   );
 
   const roles = pageRoles(turnState, layout.mode, pages.length, isReducedMotion);
-  const isAtVeryStart = turnState.position === 0 && previousHref === null;
-  const isAtVeryEnd = turnState.position >= stepCount - 1 && nextHref === null;
+  const isAtVeryStart = turnState.position === 0 && previous === null;
+  const isAtVeryEnd = turnState.position >= stepCount - 1 && next === null;
+  const neighbourKey = `${layout.mode}|${contentHeight}`;
+  const loadedNeighbours =
+    neighbours.status === "ready" && neighbours.key === neighbourKey
+      ? { next: neighbours.next, previous: neighbours.previous }
+      : { next: null, previous: null };
+  const virtualIndexes = [...roles.keys()].filter((index) => index < 0 || index >= pages.length);
   const bookClassName = [
     "book",
     "lesson-root",
     `book-${layout.mode}`,
     `book-size-${layout.pageSize.name}`,
     turnState.turning !== null && isReducedMotion ? "is-crossfade" : "",
-    entryDirection !== null ? `is-entering-${entryDirection}` : "",
   ]
     .filter((name) => name !== "")
     .join(" ");
 
   return (
-    <div className="flipbook" data-state={pagination.status} data-view={view ?? "book"} data-hydrated={isHydrated ? "" : undefined}>
+    <div
+      className="flipbook"
+      data-state={pagination.status}
+      data-view={view ?? "book"}
+      data-hydrated={isHydrated ? "" : undefined}
+      data-neighbours={neighbours.status === "ready" && neighbours.key === neighbourKey ? "ready" : "loading"}
+    >
       <div ref={sourceRef} className="flip-source" hidden={isBookShown}>
         {children}
       </div>
@@ -416,6 +459,34 @@ export function Flipbook({
                     <p className="book-folio" aria-hidden="true">
                       {index + 1} / {pages.length}
                     </p>
+                  </article>
+                );
+              })}
+              {virtualIndexes.map((index) => {
+                const role = roles.get(index);
+                const virtual = resolveVirtualPage(index, pages.length, layout.mode, next, previous, loadedNeighbours);
+                const neighbourPages = virtual.neighbour === "next" ? loadedNeighbours.next : virtual.neighbour === "previous" ? loadedNeighbours.previous : null;
+                const content = neighbourPages?.pages.get(virtual.neighbourIndex) ?? [];
+                const side = isSpread && Math.abs(index) % 2 === 1 ? "is-right" : "is-left";
+                const className = ["book-page", side, role ? `slot-${role.slot}` : "", role?.motion ? `motion-${role.motion}` : ""]
+                  .filter((name) => name !== "")
+                  .join(" ");
+                return (
+                  <article key={`virtual-${index}`} className={className} data-neighbour={virtual.neighbour} inert aria-hidden="true">
+                    {virtual.neighbour !== "blank" && (
+                      <p className="book-running-head">{virtual.neighbourIndex % 2 === 0 ? virtual.title : virtual.runningHeadRight}</p>
+                    )}
+                    <div
+                      className="book-page-content prose"
+                      ref={(element) => {
+                        element?.replaceChildren(...content.map((wrap) => wrap.cloneNode(true)));
+                      }}
+                    />
+                    {virtual.neighbour !== "blank" && (
+                      <p className="book-folio">
+                        {virtual.neighbourIndex + 1} / {virtual.pageCount}
+                      </p>
+                    )}
                   </article>
                 );
               })}

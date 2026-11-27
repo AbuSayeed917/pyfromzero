@@ -75,5 +75,10 @@ export function pageRoles(
   } else {
     entries = turningSingleRoles(turning.from, turning.to, turning.direction);
   }
-  return new Map(entries.filter(([index]) => index >= 0 && index < pageCount));
+  // At rest only real pages show. During a turn, indexes outside the lesson stand for the neighbouring
+  // lesson's pages, which the book fills in, so they are kept.
+  const isResting = turning === null;
+  // A spread always has two sides; a lesson with an odd page count ends with a blank right page.
+  const restingLimit = mode === "spread" ? pageCount + (pageCount % 2) : pageCount;
+  return new Map(isResting ? entries.filter(([index]) => index >= 0 && index < restingLimit) : entries);
 }
