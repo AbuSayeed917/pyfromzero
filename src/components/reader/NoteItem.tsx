@@ -24,7 +24,7 @@ export function NoteItem({ note, onUpdate, onDelete }: NoteItemProps) {
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
           />
-          <div className="note-actions">
+          <div className="note-actions" data-book-omit>
             <button type="button" className="header-button" onClick={() => setDraft(null)}>
               Cancel
             </button>
@@ -44,7 +44,7 @@ export function NoteItem({ note, onUpdate, onDelete }: NoteItemProps) {
       ) : (
         <>
           <p className="note-text">{note.text}</p>
-          <div className="note-actions">
+          <div className="note-actions" data-book-omit>
             <button type="button" className="header-button" aria-label="Edit note" onClick={() => setDraft(note.text)}>
               Edit
             </button>

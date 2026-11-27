@@ -11,6 +11,7 @@ import { ArrowKeyNavigation } from "@/components/lesson/ArrowKeyNavigation";
 import { GoDeeper } from "@/components/lesson/GoDeeper";
 import { LessonPager, lessonHref } from "@/components/lesson/LessonPager";
 import { RecordVisit } from "@/components/RecordVisit";
+import { Flipbook } from "@/book/Flipbook";
 import { AskAboutLesson } from "@/components/reader/AskAboutLesson";
 import { BookmarkToggle } from "@/components/reader/BookmarkToggle";
 import { EditableBlock } from "@/components/reader/EditableBlock";
@@ -56,7 +57,7 @@ async function LessonCode({ lesson }: { lesson: Lesson }) {
     lesson.files.map(async (file) => ({ name: file.name, html: await highlightPython(file.source) })),
   );
   return (
-    <section aria-labelledby="the-code" className="lesson-block">
+    <section aria-labelledby="the-code" className="lesson-block" data-flow-container>
       <h2 id="the-code">The code</h2>
       <CodeWithNotes html={exampleHtml} notes={lesson.notes} fileName="example.py" />
       {extraFiles.map((file) => (
@@ -69,7 +70,7 @@ async function LessonCode({ lesson }: { lesson: Lesson }) {
 function LessonOutput({ lesson }: { lesson: Lesson }) {
   if (lesson.output === null) return null;
   return (
-    <section aria-labelledby="output" className="lesson-block">
+    <section aria-labelledby="output" className="lesson-block" data-flow-container>
       <h2 id="output">Output</h2>
       {lesson.isNondeterministic && <p className="callout">Your output order may differ.</p>}
       {lesson.stdin !== null && <OutputBlock label="Input given" text={lesson.stdin} />}
@@ -100,7 +101,8 @@ export default async function LessonPage({ params }: LessonPageProps) {
   const shouldShowNoticeHeading = lesson.kind !== "essay" && lesson.headings.length === 0;
 
   return (
-    <article className="lesson">
+    <Flipbook lessonNumber={lesson.number} title={lesson.title} runningHeadRight={`Part ${part.number} · ${section.title}`}>
+    <article className="lesson lesson-root" data-flow-container>
       <LessonEditProvider lessonId={lesson.id} articleSelector="article.lesson">
       {!lesson.isFixture && <RecordVisit lessonId={lesson.id} />}
       <header className="lesson-header">
@@ -118,15 +120,15 @@ export default async function LessonPage({ params }: LessonPageProps) {
       <TermsList terms={lesson.terms} />
       <LessonCode lesson={lesson} />
       {lesson.session !== null && (
-        <section aria-labelledby="the-session" className="lesson-block">
+        <section aria-labelledby="the-session" className="lesson-block" data-flow-container>
           <h2 id="the-session">The session</h2>
           <TranscriptBlock session={lesson.session} />
         </section>
       )}
       <LessonOutput lesson={lesson} />
-      <section aria-labelledby="notice" className="lesson-block prose">
+      <section aria-labelledby="notice" className="lesson-block prose" data-flow-container>
         {shouldShowNoticeHeading && <h2 id="notice">What to notice</h2>}
-        <EditableBlock blockId="notice" isEditable={!lesson.hasLiveComponents}>
+        <EditableBlock blockId="notice" isEditable={!lesson.hasLiveComponents} isFlowContainer>
           <Notice />
         </EditableBlock>
       </section>
@@ -140,5 +142,6 @@ export default async function LessonPage({ params }: LessonPageProps) {
       />
       </LessonEditProvider>
     </article>
+    </Flipbook>
   );
 }

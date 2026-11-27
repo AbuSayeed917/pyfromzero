@@ -10,7 +10,7 @@ const KIND_LABELS: Record<LessonLink["kind"], string> = {
 export function GoDeeper({ links }: GoDeeperProps) {
   if (links.length === 0) return null;
   return (
-    <section aria-labelledby="go-deeper" className="lesson-block go-deeper">
+    <section aria-labelledby="go-deeper" className="lesson-block go-deeper" data-flow-container>
       <h2 id="go-deeper">Go deeper</h2>
       <ul>
         {links.map((link) => (

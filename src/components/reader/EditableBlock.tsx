@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 import { sanitizeHtml } from "@/library/sanitize";
 import { useLessonEdit } from "./LessonEditContext";
 
-type EditableBlockProps = { blockId: string; isEditable?: boolean; children: ReactNode };
+type EditableBlockProps = { blockId: string; isEditable?: boolean; isFlowContainer?: boolean; children: ReactNode };
 
-export function EditableBlock({ blockId, isEditable = true, children }: EditableBlockProps) {
+export function EditableBlock({ blockId, isEditable = true, isFlowContainer = false, children }: EditableBlockProps) {
   const editState = useLessonEdit();
   if (editState === null || !isEditable) return <>{children}</>;
 
@@ -14,6 +14,7 @@ export function EditableBlock({ blockId, isEditable = true, children }: Editable
   const shouldShowSaved = savedHtml !== undefined && !editState.isShowingOriginal;
   const sharedProps = {
     "data-edit-block": blockId,
+    "data-flow-container": isFlowContainer ? "" : undefined,
     className: editState.isEditing ? "editable-block is-editing" : "editable-block",
     contentEditable: editState.isEditing,
     suppressContentEditableWarning: true,

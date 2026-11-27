@@ -10,7 +10,7 @@ export function lessonHref(lesson: Lesson): string {
 export function LessonPager({ previous, next }: LessonPagerProps) {
   return (
     <>
-      <nav aria-label="Lesson navigation" className="lesson-pager">
+      <nav aria-label="Lesson navigation" className="lesson-pager" data-book-omit>
         {previous ? (
           <Link href={lessonHref(previous)} rel="prev" className="pager-link">
             <span className="pager-direction">Previous</span>
@@ -30,7 +30,7 @@ export function LessonPager({ previous, next }: LessonPagerProps) {
           </Link>
         )}
       </nav>
-      <p className="pager-tip">Tip: use ← → to turn pages</p>
+      <p className="pager-tip" data-book-omit>Tip: use ← → to turn pages</p>
     </>
   );
 }

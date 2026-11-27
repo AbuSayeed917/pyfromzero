@@ -35,7 +35,7 @@ export function LessonReaderTools({ lessonId, lesson }: LessonReaderToolsProps) 
           );
         }}
       />
-      <section aria-labelledby="my-notes" className="lesson-block my-notes">
+      <section aria-labelledby="my-notes" className="lesson-block my-notes" data-flow-container>
         <h2 id="my-notes">My notes</h2>
         {!isStorageAvailable && (
           <p className="callout">Your browser is blocking storage, so notes can&apos;t be saved on this device.</p>

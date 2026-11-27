@@ -217,9 +217,9 @@ kbd {
   border-left: 3px solid transparent;
 }
 
+/* The real line number, so a continued code block on the next page keeps counting correctly. */
 .shiki .line::before {
-  counter-increment: code-line;
-  content: counter(code-line);
+  content: attr(data-line);
   display: inline-block;
   width: 2.5rem;
   padding-right: 1rem;
@@ -1226,4 +1226,242 @@ kbd,
   background: transparent;
   color: #f5efe0;
   border-color: rgba(245, 239, 224, 0.5);
+}
+
+/* ---------- Flipbook ---------- */
+
+.flipbook {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 1rem;
+}
+
+.flip-source {
+  width: 100%;
+  min-width: 0;
+}
+
+.flipbook[data-hydrated][data-view="book"][data-state="pending"] .flip-source {
+  visibility: hidden;
+  max-height: 80vh;
+  overflow: hidden;
+}
+
+.book-stage {
+  position: relative;
+}
+
+.book {
+  display: flex;
+  transform-origin: top left;
+  filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.35));
+}
+
+.book-page,
+.book-measure .book-page {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 560px;
+  height: 792px;
+  padding: 56px 44px 48px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-book), Georgia, serif;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow: hidden;
+}
+
+.book-page[hidden] {
+  display: none;
+}
+
+.book-spread .book-page.is-left {
+  border-radius: 6px 0 0 6px;
+  box-shadow: inset -28px 0 34px -26px var(--color-spine-shadow);
+}
+
+.book-spread .book-page.is-right {
+  border-radius: 0 6px 6px 0;
+  box-shadow: inset 28px 0 34px -26px var(--color-spine-shadow);
+}
+
+.book-single .book-page {
+  border-radius: 4px 8px 8px 4px;
+  box-shadow: inset 10px 0 18px -14px var(--color-spine-shadow);
+}
+
+.book-page-content {
+  height: 688px;
+  overflow: hidden;
+}
+
+.book-running-head,
+.book-folio {
+  position: absolute;
+  left: 44px;
+  right: 44px;
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.book-running-head {
+  top: 22px;
+}
+
+.book-folio {
+  bottom: 18px;
+  letter-spacing: 0.06em;
+}
+
+.book-page.is-right .book-running-head,
+.book-page.is-right .book-folio {
+  text-align: right;
+}
+
+.book-measure {
+  position: absolute;
+  left: -99999px;
+  top: 0;
+  visibility: hidden;
+}
+
+.flow-wrap {
+  display: flow-root;
+}
+
+.flow-scaler {
+  transform-origin: top left;
+}
+
+.book-page-content h1 {
+  font-size: 21px;
+  line-height: 1.25;
+  font-weight: 700;
+  margin: 4px 0 10px;
+}
+
+.book-page-content h2 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 16px 0 8px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--color-paper-edge);
+}
+
+.book-page-content h3 {
+  font-size: 14.5px;
+  font-weight: 700;
+  margin: 12px 0 6px;
+}
+
+.book-page-content p,
+.book-page-content ul,
+.book-page-content ol,
+.book-page-content table {
+  margin: 0 0 9px;
+}
+
+.book-page-content .breadcrumb ol {
+  font-size: 11px;
+}
+
+.book-page-content .lesson-intro {
+  color: var(--color-ink-muted);
+}
+
+.book-page-content .term {
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  background: transparent;
+}
+
+.book-page-content .shiki,
+.book-page-content pre {
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.book-page-content .code-with-notes-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 8px;
+}
+
+.book-page-content .notes-pane {
+  max-height: none;
+  overflow: visible;
+}
+
+.book-page-content .notes-pane:has(ol:empty) {
+  display: none;
+}
+
+.book-page-content .code-with-notes.is-measuring-notes .notes-pane:has(ol:empty) {
+  display: block;
+}
+
+.book-page-content .line-notes {
+  gap: 6px;
+}
+
+.book-page-content .line-notes li {
+  padding: 5px 9px;
+  font-size: 12.5px;
+}
+
+[data-continued] > figcaption::after,
+[data-continued] .code-file-name::after {
+  content: " (continued)";
+}
+
+.book-page-content .ask-ai,
+.book-page-content .note-item {
+  background: transparent;
+}
+
+.book-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.book-status {
+  margin: 0;
+}
+
+.book-size-compact .book-page {
+  width: 380px;
+  height: 700px;
+  padding: 40px 22px 36px;
+}
+
+.book-size-compact .book-page-content {
+  height: 624px;
+}
+
+.book-size-compact .book-running-head,
+.book-size-compact .book-folio {
+  left: 22px;
+  right: 22px;
+}
+
+.book-size-compact .book-running-head {
+  top: 14px;
+}
+
+.book-size-compact .book-folio {
+  bottom: 12px;
 }

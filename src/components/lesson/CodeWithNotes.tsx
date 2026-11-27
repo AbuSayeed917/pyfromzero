@@ -72,7 +72,7 @@ export function CodeWithNotes({ html, notes, fileName }: CodeWithNotesProps) {
             <h3 id={headingId}>Line by line</h3>
             <ol className="line-notes">
               {notes.map((note, index) => (
-                <li key={`${note.from}-${note.to}`}>
+                <li key={`${note.from}-${note.to}`} data-note-range={`${note.from}-${note.to}`}>
                   <button
                     ref={(element) => {
                       noteRefs.current[index] = element;

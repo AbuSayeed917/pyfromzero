@@ -71,7 +71,7 @@ export function LessonEditProvider({ lessonId, articleSelector, children }: Less
 
   return (
     <LessonEditContext.Provider value={state}>
-      <div className="edit-bar" role="region" aria-label="Your version of this lesson">
+      <div className="edit-bar" role="region" aria-label="Your version of this lesson" data-book-omit>
         {isEditing ? (
           <>
             <p className="edit-bar-message">Editing: click any explanation and type. Code and output stay locked.</p>

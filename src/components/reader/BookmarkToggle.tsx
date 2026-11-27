@@ -12,6 +12,7 @@ export function BookmarkToggle({ lessonId }: BookmarkToggleProps) {
     <button
       type="button"
       className="bookmark-toggle"
+      data-book-omit
       aria-pressed={isBookmarked}
       aria-label="Bookmark this lesson"
       disabled={!isStorageAvailable}

@@ -85,6 +85,7 @@ export function SelectionToolbar({ lesson, articleSelector, onAddNote }: Selecti
       role="toolbar"
       aria-label="Selected text"
       className="selection-toolbar"
+      data-book-omit
       style={{ top: toolbar.top, left: toolbar.left }}
       onMouseDown={keepSelection}
     >
